@@ -1,0 +1,39 @@
+#pragma once
+
+#include <dnv/vista/sdk/core/CodebookName.h>
+#include <dnv/vista/sdk/core/ParsingErrors.h>
+#include <dnv/vista/sdk/core/VisVersions.h>
+
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+namespace dnv::vista::sdk
+{
+    class GmodPath;
+    class LocalId;
+} // namespace dnv::vista::sdk
+
+namespace viscore::id
+{
+    namespace LocalIdBuildErrorType
+    {
+        inline constexpr std::string_view INVALID_TAG = "INVALID_TAG";
+        inline constexpr std::string_view VALIDATION_ERROR = "VALIDATION_ERROR";
+    } // namespace LocalIdBuildErrorType
+
+    struct LocalIdBuildResult
+    {
+        std::optional<std::string> localId;
+        dnv::vista::sdk::ParsingErrors errors;
+    };
+
+    [[nodiscard]] LocalIdBuildResult buildLocalId(
+        dnv::vista::sdk::VisVersion version,
+        const std::optional<dnv::vista::sdk::GmodPath>& primaryItem,
+        const std::optional<dnv::vista::sdk::GmodPath>& secondaryItem,
+        const std::vector<std::pair<dnv::vista::sdk::CodebookName, std::string>>& tags,
+        bool verbose);
+} // namespace viscore::id
