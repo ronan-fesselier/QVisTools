@@ -1,6 +1,7 @@
 #pragma once
 
 #include <dnv/vista/sdk/core/CodebookName.h>
+#include <dnv/vista/sdk/core/LocalIdBuilder.h>
 #include <dnv/vista/sdk/core/ParsingErrors.h>
 #include <dnv/vista/sdk/core/VisVersions.h>
 
@@ -29,6 +30,19 @@ namespace viscore::id
         std::optional<std::string> localId;
         dnv::vista::sdk::ParsingErrors errors;
     };
+
+    struct LocalIdBuilderResult
+    {
+        std::optional<dnv::vista::sdk::LocalIdBuilder> builder;
+        dnv::vista::sdk::ParsingErrors errors;
+    };
+
+    [[nodiscard]] LocalIdBuilderResult buildLocalIdBuilder(
+        dnv::vista::sdk::VisVersion version,
+        const std::optional<dnv::vista::sdk::GmodPath>& primaryItem,
+        const std::optional<dnv::vista::sdk::GmodPath>& secondaryItem,
+        const std::vector<std::pair<dnv::vista::sdk::CodebookName, std::string>>& tags,
+        bool verbose);
 
     [[nodiscard]] LocalIdBuildResult buildLocalId(
         dnv::vista::sdk::VisVersion version,

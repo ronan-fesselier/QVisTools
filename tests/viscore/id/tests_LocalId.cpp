@@ -62,4 +62,29 @@ TEST_SUITE("LocalId")
         REQUIRE(result.errors.hasErrors());
         CHECK(result.errors.hasErrorType(viscore::id::LocalIdBuildErrorType::INVALID_TAG));
     }
+
+    TEST_CASE("buildLocalIdBuilder accumulates errors from multiple invalid tags")
+    {
+        const auto& vis{ dnv::vista::sdk::VIS::instance() };
+        const auto& gmod{ vis.gmod(vis.latest()) };
+        const auto& locations{ vis.locations(vis.latest()) };
+
+        const auto primaryItem{ dnv::vista::sdk::GmodPath::fromShortPath("411.1/C101.31-2", gmod, locations) };
+        REQUIRE(primaryItem.has_value());
+
+        const auto result{ viscore::id::buildLocalIdBuilder(
+            vis.latest(),
+            primaryItem,
+            std::nullopt,
+            {
+                { dnv::vista::sdk::CodebookName::Quantity, "!invalid-1" },
+                { dnv::vista::sdk::CodebookName::Content, "!invalid-2" },
+                { dnv::vista::sdk::CodebookName::State, "!invalid-3" },
+            },
+            false) };
+
+        REQUIRE_FALSE(result.builder.has_value());
+        CHECK(result.errors.count() == 3);
+        CHECK(result.errors.hasErrorType(viscore::id::LocalIdBuildErrorType::INVALID_TAG));
+    }
 }
