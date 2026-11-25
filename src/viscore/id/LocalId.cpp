@@ -78,4 +78,30 @@ namespace viscore::id
                          { { std::string{ LocalIdBuildErrorType::VALIDATION_ERROR }, e.what() } } } };
         }
     }
+
+    LocalIdConvertResult convertLocalId(
+        const dnv::vista::sdk::LocalIdBuilder& builder, dnv::vista::sdk::VisVersion targetVersion)
+    {
+        try
+        {
+            const auto& vis{ dnv::vista::sdk::VIS::instance() };
+
+            auto converted{ vis.convertLocalId(builder, targetVersion) };
+            if (!converted.has_value())
+            {
+                return { std::nullopt,
+                         dnv::vista::sdk::ParsingErrors{
+                             { { std::string{ LocalIdConvertErrorType::CONVERSION_FAILED },
+                                 "This Local ID could not be converted to the target VIS version" } } } };
+            }
+
+            return { std::move(converted), dnv::vista::sdk::ParsingErrors{ {} } };
+        }
+        catch (const std::exception& e)
+        {
+            return { std::nullopt,
+                     dnv::vista::sdk::ParsingErrors{
+                         { { std::string{ LocalIdConvertErrorType::VALIDATION_ERROR }, e.what() } } } };
+        }
+    }
 } // namespace viscore::id
