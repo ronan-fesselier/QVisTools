@@ -20,6 +20,7 @@
 - Revealing a mapped primary/secondary item slot's node in the Gmod tree from its context menu
 - Converting the Local ID builder's current identifier to another, later VIS version
 - Data Channel List tab, with a Header form (ShipID, ConfigurationReference, VersionInformation, Author, DateCreated) built live as fields change
+- Shared errors panel below the tabs, showing the errors from the currently active tab
 
 #### Dependencies
 

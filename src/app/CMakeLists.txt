@@ -18,7 +18,6 @@ add_executable(${PROJECT_NAME}
 
     Id/GmodPathIndividualizeDialog.cpp
     Id/GmodPathItemSlot.cpp
-    Id/IdErrorsWidget.cpp
     Id/IdPanel.cpp
     Id/LocalIdBuilderWidget.cpp
     Id/LocalIdConversionDialog.cpp
@@ -28,6 +27,7 @@ add_executable(${PROJECT_NAME}
 
     MainWindow/MainWindow.cpp
 
+    shared/ErrorsPanel.cpp
     shared/GmodChipRenderer.cpp
 )
 

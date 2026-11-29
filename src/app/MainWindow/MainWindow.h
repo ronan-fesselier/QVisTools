@@ -9,6 +9,7 @@ namespace dnv::vista::sdk
 
 namespace qvistools
 {
+    class ErrorsPanel;
     class GmodExplorer;
     class HeaderFormWidget;
     class IdPanel;
@@ -25,10 +26,12 @@ namespace qvistools
         void setupFileMenu();
         void setupHelpMenu();
         void setupLocalIdConnections();
+        void setupErrorRouting();
         void setupTabs();
 
         IdPanel* m_idPanel;
         GmodExplorer* m_explorer;
         HeaderFormWidget* m_headerForm;
+        ErrorsPanel* m_errors;
     };
 } // namespace qvistools

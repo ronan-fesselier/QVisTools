@@ -1,7 +1,7 @@
 #include "IdPanel.h"
 
 #include "app/detail/QStringUtils.h"
-#include "IdErrorsWidget.h"
+#include "app/shared/ErrorSources.h"
 #include "LocalIdBuilderWidget.h"
 #include "ParseIdWidget.h"
 #include "UniversalIdBuilderWidget.h"
@@ -15,8 +15,7 @@ namespace qvistools
           m_version{ version },
           m_parseId{ new ParseIdWidget{ this } },
           m_builder{ new LocalIdBuilderWidget{ version, this } },
-          m_universalIdBuilder{ new UniversalIdBuilderWidget{ version, this } },
-          m_errors{ new IdErrorsWidget{ this } }
+          m_universalIdBuilder{ new UniversalIdBuilderWidget{ version, this } }
     {
         setupLayout();
         setupConnections();
@@ -45,19 +44,21 @@ namespace qvistools
         layout->addWidget(m_parseId);
         layout->addWidget(m_builder);
         layout->addWidget(m_universalIdBuilder);
-        layout->addWidget(m_errors);
         layout->addStretch(1);
     }
 
     void IdPanel::setupConnections()
     {
-        QObject::connect(m_parseId, &ParseIdWidget::errorsChanged, m_errors, &IdErrorsWidget::setParseErrors);
-        QObject::connect(m_builder, &LocalIdBuilderWidget::errorsChanged, m_errors, &IdErrorsWidget::setLocalIdErrors);
+        QObject::connect(m_parseId, &ParseIdWidget::errorsChanged, this, [this](const QStringList& errors) {
+            emit errorsChanged(QString::fromLatin1(ErrorSources::PARSE), errors);
+        });
+        QObject::connect(m_builder, &LocalIdBuilderWidget::errorsChanged, this, [this](const QStringList& errors) {
+            emit errorsChanged(QString::fromLatin1(ErrorSources::LOCAL_ID), errors);
+        });
         QObject::connect(
-            m_universalIdBuilder,
-            &UniversalIdBuilderWidget::errorsChanged,
-            m_errors,
-            &IdErrorsWidget::setUniversalIdErrors);
+            m_universalIdBuilder, &UniversalIdBuilderWidget::errorsChanged, this, [this](const QStringList& errors) {
+                emit errorsChanged(QString::fromLatin1(ErrorSources::UNIVERSAL_ID), errors);
+            });
 
         QObject::connect(
             m_builder,

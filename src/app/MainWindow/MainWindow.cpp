@@ -1,6 +1,8 @@
 #include "MainWindow.h"
 
 #include "app/detail/QStringUtils.h"
+#include "app/shared/ErrorsPanel.h"
+#include "app/shared/ErrorSources.h"
 #include "app/DataChannelList/HeaderFormWidget.h"
 #include "app/GmodExplorer/GmodExplorer.h"
 #include "app/Id/IdPanel.h"
@@ -28,12 +30,14 @@ namespace qvistools
         : QMainWindow{ parent },
           m_idPanel{ new IdPanel{ gmod.version(), this } },
           m_explorer{ new GmodExplorer{ gmod, this } },
-          m_headerForm{ new HeaderFormWidget{ this } }
+          m_headerForm{ new HeaderFormWidget{ this } },
+          m_errors{ new ErrorsPanel{ this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
         setupHelpMenu();
         setupLocalIdConnections();
+        setupErrorRouting();
         setupTabs();
     }
 
@@ -156,12 +160,23 @@ namespace qvistools
         });
     }
 
+    void MainWindow::setupErrorRouting()
+    {
+        QObject::connect(
+            m_idPanel, &IdPanel::errorsChanged, this, [this](const QString& source, const QStringList& errors) {
+                m_errors->setErrors(source, errors);
+            });
+        QObject::connect(m_headerForm, &HeaderFormWidget::errorsChanged, this, [this](const QStringList& errors) {
+            m_errors->setErrors(QString::fromLatin1(ErrorSources::HEADER), errors);
+        });
+    }
+
     void MainWindow::setupTabs()
     {
-        auto* splitter{ new QSplitter{ Qt::Horizontal } };
-        splitter->setChildrenCollapsible(false);
-        splitter->addWidget(m_idPanel);
-        splitter->addWidget(m_explorer);
+        auto* hSplitter{ new QSplitter{ Qt::Horizontal } };
+        hSplitter->setChildrenCollapsible(false);
+        hSplitter->addWidget(m_idPanel);
+        hSplitter->addWidget(m_explorer);
 
         auto* dataChannelListTab{ new QWidget };
         auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListTab } };
@@ -169,10 +184,31 @@ namespace qvistools
         dataChannelListLayout->addStretch(1);
 
         auto* tabs{ new QTabWidget{ this } };
-        tabs->addTab(splitter, tr("Local/Universal ID"));
+        tabs->addTab(hSplitter, tr("Local/Universal ID"));
         tabs->addTab(dataChannelListTab, tr("Data Channel List"));
 
-        setCentralWidget(tabs);
+        const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
+                                                      QString::fromLatin1(ErrorSources::LOCAL_ID),
+                                                      QString::fromLatin1(ErrorSources::UNIVERSAL_ID) },
+                                                    { QString::fromLatin1(ErrorSources::HEADER) } };
+        m_errors->setVisibleSources(errorSourcesByTab.value(tabs->currentIndex()));
+        QObject::connect(tabs, &QTabWidget::currentChanged, this, [this, errorSourcesByTab](int index) {
+            m_errors->setVisibleSources(errorSourcesByTab.value(index));
+        });
+
+        auto* vSplitter{ new QSplitter{ Qt::Vertical } };
+        vSplitter->setChildrenCollapsible(false);
+        vSplitter->addWidget(tabs);
+        vSplitter->addWidget(m_errors);
+        vSplitter->setStretchFactor(0, 1);
+        vSplitter->setStretchFactor(1, 0);
+
+        auto* layout{ new QVBoxLayout };
+        layout->addWidget(vSplitter);
+
+        auto* central{ new QWidget{ this } };
+        central->setLayout(layout);
+        setCentralWidget(central);
     }
 
 } // namespace qvistools
