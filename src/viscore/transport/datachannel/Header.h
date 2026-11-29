@@ -1,5 +1,7 @@
 #pragma once
 
+#include "viscore/transport/serialization/CustomFields.h"
+
 #include <dnv/vista/sdk/core/ParsingErrors.h>
 #include <dnv/vista/sdk/transport/datachannel/DataChannel.h>
 #include <dnv/vista/sdk/transport/ShipId.h>
@@ -36,6 +38,7 @@ namespace viscore::datachannel
         std::optional<HeaderVersionInformation> versionInformation;
         std::optional<std::string> author;
         std::optional<std::string> dateCreated;
+        viscore::transport::CustomFields customHeaders;
     };
 
     struct HeaderBuildResult

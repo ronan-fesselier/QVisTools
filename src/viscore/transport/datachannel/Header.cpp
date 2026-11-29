@@ -82,7 +82,8 @@ namespace viscore::datachannel
                              std::move(configurationReference),
                              std::move(versionInformation),
                              nonEmpty(fields.author),
-                             dateCreated },
+                             dateCreated,
+                             fields.customHeaders },
                      dnv::vista::sdk::ParsingErrors{ {} } };
         }
         catch (const std::exception& e)
