@@ -16,6 +16,7 @@ add_library(viscore STATIC
     id/UniversalId.cpp
 
     transport/datachannel/DataChannelId.cpp
+    transport/datachannel/DataChannelType.cpp
     transport/datachannel/Header.cpp
     transport/datachannel/Range.cpp
     transport/datachannel/Unit.cpp
