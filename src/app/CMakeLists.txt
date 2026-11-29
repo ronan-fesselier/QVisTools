@@ -29,6 +29,7 @@ add_executable(${PROJECT_NAME}
 
     shared/serialization/QJsonSerializableDocument.cpp
     shared/CustomFieldRow.cpp
+    shared/CustomFieldsEditor.cpp
     shared/ErrorsPanel.cpp
     shared/GmodChipRenderer.cpp
 )
