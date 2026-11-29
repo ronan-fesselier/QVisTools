@@ -12,7 +12,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-27T21:43:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -30,7 +31,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-27T21:43:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -49,7 +51,8 @@ TEST_SUITE("Header")
                 viscore::datachannel::HeaderVersionInformation{
                     .namingRule = "dnv", .namingSchemeVersion = "v2", .referenceUrl = "https://docs.vista.dnv.com" },
             .author = "DNV",
-            .dateCreated = std::nullopt
+            .dateCreated = std::nullopt,
+            .customHeaders = std::nullopt
         };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
@@ -71,7 +74,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-27T21:43:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -88,7 +92,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "not-a-timestamp",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -105,7 +110,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = "2026-11-28T08:54:33+00:00" };
+                                                         .dateCreated = "2026-11-28T08:54:33+00:00",
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -123,7 +129,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = "not-a-date" };
+                                                         .dateCreated = "not-a-date",
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -140,7 +147,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = "" };
+                                                         .dateCreated = "",
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -157,7 +165,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -173,7 +182,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -190,7 +200,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -207,7 +218,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-29T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = "   ",
-                                                         .dateCreated = "   " };
+                                                         .dateCreated = "   ",
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -229,7 +241,8 @@ TEST_SUITE("Header")
                                                                                   .namingSchemeVersion = "v2",
                                                                                   .referenceUrl = "" },
             .author = std::nullopt,
-            .dateCreated = std::nullopt
+            .dateCreated = std::nullopt,
+            .customHeaders = std::nullopt
         };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
@@ -247,7 +260,8 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "2026-11-28T08:54:33+00:00",
                                                          .versionInformation = std::nullopt,
                                                          .author = "",
-                                                         .dateCreated = std::nullopt };
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
@@ -263,11 +277,35 @@ TEST_SUITE("Header")
                                                          .configurationTimeStamp = "not-a-timestamp",
                                                          .versionInformation = std::nullopt,
                                                          .author = std::nullopt,
-                                                         .dateCreated = "also-not-a-date" };
+                                                         .dateCreated = "also-not-a-date",
+                                                         .customHeaders = std::nullopt };
 
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
         CHECK_FALSE(result.header.has_value());
         CHECK(result.errors.count() == 3);
+    }
+
+    TEST_CASE("buildHeader includes custom headers when provided")
+    {
+        auto customHeaders{ dnv::vista::sdk::transport::serialization::json::SerializableDocument::object() };
+        customHeaders.set(
+            "vendorField",
+            dnv::vista::sdk::transport::serialization::json::SerializableDocument{ std::string{ "vendorValue" } });
+
+        const viscore::datachannel::HeaderFields fields{ .shipId = "IMO1234567",
+                                                         .configurationId = "export-IMO1234567",
+                                                         .configurationVersion = std::nullopt,
+                                                         .configurationTimeStamp = "2026-11-29T13:35:33+00:00",
+                                                         .versionInformation = std::nullopt,
+                                                         .author = std::nullopt,
+                                                         .dateCreated = std::nullopt,
+                                                         .customHeaders = customHeaders };
+
+        const auto result{ viscore::datachannel::buildHeader(fields) };
+
+        REQUIRE(result.header.has_value());
+        REQUIRE(result.header->customHeaders().has_value());
+        CHECK(result.header->customHeaders()->find("vendorField")->asString() == "vendorValue");
     }
 }

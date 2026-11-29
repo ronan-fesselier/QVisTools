@@ -137,7 +137,8 @@ namespace qvistools
                                                    .configurationTimeStamp = toIso8601(m_configurationTimeStampEdit),
                                                    .versionInformation = std::nullopt,
                                                    .author = std::nullopt,
-                                                   .dateCreated = std::nullopt };
+                                                   .dateCreated = std::nullopt,
+                                                   .customHeaders = std::nullopt };
 
         if (m_configurationVersionCheckBox->isChecked())
         {
