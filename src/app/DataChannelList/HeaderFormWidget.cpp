@@ -1,6 +1,7 @@
 #include "HeaderFormWidget.h"
 
 #include "app/detail/QStringUtils.h"
+#include "app/shared/CustomFieldsEditor.h"
 
 #include <viscore/transport/datachannel/Header.h>
 
@@ -62,7 +63,8 @@ namespace qvistools
           m_authorEdit{ new QLineEdit{ m_authorBox } },
           m_dateCreatedBox{ new QGroupBox{ tr("DateCreated"), this } },
           m_dateCreatedEdit{ makeTimestampEdit(m_dateCreatedBox) },
-          m_dateCreatedNowButton{ new QToolButton{ m_dateCreatedBox } }
+          m_dateCreatedNowButton{ new QToolButton{ m_dateCreatedBox } },
+          m_customHeadersEditor{ new CustomFieldsEditor{ tr("CustomHeaders"), this } }
     {
         for (auto* nowButton : { m_configurationTimeStampNowButton, m_dateCreatedNowButton })
         {
@@ -91,6 +93,7 @@ namespace qvistools
         form->addRow(setupVersionInformationGroup());
         form->addRow(setupAuthorGroup());
         form->addRow(setupDateCreatedGroup());
+        form->addRow(setupCustomHeadersGroup());
 
         auto* layout{ new QVBoxLayout{ this } };
         layout->addLayout(form);
@@ -129,6 +132,12 @@ namespace qvistools
         QObject::connect(m_dateCreatedNowButton, &QToolButton::clicked, this, [this]() {
             m_dateCreatedEdit->setDateTime(QDateTime::currentDateTimeUtc());
         });
+
+        QObject::connect(
+            m_customHeadersEditor, &CustomFieldsEditor::errorsChanged, this, [this](const QStringList& errors) {
+                m_customHeadersErrors = errors;
+                rebuildHeader();
+            });
     }
 
     void HeaderFormWidget::rebuildHeader()
@@ -166,9 +175,11 @@ namespace qvistools
             fields.dateCreated = toIso8601(m_dateCreatedEdit);
         }
 
+        fields.customHeaders = m_customHeadersEditor->customFields();
+
         const auto result{ viscore::datachannel::buildHeader(fields) };
 
-        m_header = result.header;
+        m_header = m_customHeadersErrors.isEmpty() ? result.header : std::nullopt;
         emit headerChanged(m_header);
 
         QStringList lines;
@@ -176,6 +187,7 @@ namespace qvistools
         {
             lines << detail::toQString(error.message);
         }
+        lines << m_customHeadersErrors;
         emit errorsChanged(lines);
     }
 
@@ -288,5 +300,12 @@ namespace qvistools
         layout->addStretch(1);
 
         return m_dateCreatedBox;
+    }
+
+    CustomFieldsEditor* HeaderFormWidget::setupCustomHeadersGroup()
+    {
+        m_customHeadersEditor->setToolTip(tr("CustomHeaders (ISO 19848 Table 10), vendor-specific extension point"));
+
+        return m_customHeadersEditor;
     }
 } // namespace qvistools

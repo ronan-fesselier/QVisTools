@@ -14,6 +14,8 @@ class QToolButton;
 
 namespace qvistools
 {
+    class CustomFieldsEditor;
+
     class HeaderFormWidget final : public QGroupBox
     {
         Q_OBJECT
@@ -33,6 +35,7 @@ namespace qvistools
         QGroupBox* setupVersionInformationGroup();
         QGroupBox* setupAuthorGroup();
         QGroupBox* setupDateCreatedGroup();
+        CustomFieldsEditor* setupCustomHeadersGroup();
 
         QLineEdit* m_shipIdEdit;
         QLineEdit* m_configurationIdEdit;
@@ -52,6 +55,9 @@ namespace qvistools
         QGroupBox* m_dateCreatedBox;
         QDateTimeEdit* m_dateCreatedEdit;
         QToolButton* m_dateCreatedNowButton;
+
+        CustomFieldsEditor* m_customHeadersEditor;
+        QStringList m_customHeadersErrors;
 
         std::optional<dnv::vista::sdk::transport::datachannel::Header> m_header;
 
