@@ -6,7 +6,7 @@
 # Qt6
 #----------------------------------------------
 
-find_package(Qt6 6.8 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Widgets)
 
 #----------------------------------------------
 # dnv-vista-sdk

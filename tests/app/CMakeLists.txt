@@ -1,0 +1,25 @@
+#==============================================================================
+# QVisTools - App Tests
+#==============================================================================
+
+file(GLOB_RECURSE APP_TESTS_SOURCES CONFIGURE_DEPENDS "*.cpp")
+
+add_doctest_executable(app-tests
+    SOURCES
+        ${APP_TESTS_SOURCES}
+        "${QVIS_TOOLS_SOURCE_DIR}/app/shared/serialization/QJsonSerializableDocument.cpp"
+    LIBRARIES
+        Qt6::Core
+        dnv::vista::sdk
+        qvistools::warnings
+)
+
+set_target_properties(app-tests
+    PROPERTIES
+        AUTOMOC ON
+)
+
+target_include_directories(app-tests
+    PRIVATE
+        ${QVIS_TOOLS_SOURCE_DIR}
+)
