@@ -18,6 +18,7 @@ add_library(viscore STATIC
     transport/datachannel/DataChannelId.cpp
     transport/datachannel/Header.cpp
     transport/datachannel/Range.cpp
+    transport/datachannel/Unit.cpp
     transport/StringNormalization.cpp
 )
 
