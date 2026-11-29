@@ -3,6 +3,7 @@
 #include <dnv/vista/sdk/core/VisVersions.h>
 
 #include <QGroupBox>
+#include <QStringList>
 
 #include <optional>
 
@@ -13,7 +14,6 @@ namespace dnv::vista::sdk
 
 namespace qvistools
 {
-    class IdErrorsWidget;
     class LocalIdBuilderWidget;
     class ParseIdWidget;
     class UniversalIdBuilderWidget;
@@ -38,12 +38,12 @@ namespace qvistools
         ParseIdWidget* m_parseId;
         LocalIdBuilderWidget* m_builder;
         UniversalIdBuilderWidget* m_universalIdBuilder;
-        IdErrorsWidget* m_errors;
 
     signals:
         void primaryItemUnmapRequested();
         void secondaryItemUnmapRequested();
         void revealPathRequested(const dnv::vista::sdk::GmodPath& path);
         void localIdVersionChanged(dnv::vista::sdk::VisVersion version);
+        void errorsChanged(const QString& source, const QStringList& errors);
     };
 } // namespace qvistools
