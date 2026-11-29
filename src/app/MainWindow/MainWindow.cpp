@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 
 #include "app/detail/QStringUtils.h"
+#include "app/DataChannelList/HeaderFormWidget.h"
 #include "app/GmodExplorer/GmodExplorer.h"
 #include "app/Id/IdPanel.h"
 
@@ -16,6 +17,7 @@
 #include <QMenuBar>
 #include <QSplitter>
 #include <QStatusBar>
+#include <QTabWidget>
 #include <QVBoxLayout>
 
 #include <iterator>
@@ -25,23 +27,14 @@ namespace qvistools
     MainWindow::MainWindow(const dnv::vista::sdk::Gmod& gmod, QWidget* parent)
         : QMainWindow{ parent },
           m_idPanel{ new IdPanel{ gmod.version(), this } },
-          m_explorer{ new GmodExplorer{ gmod, this } }
+          m_explorer{ new GmodExplorer{ gmod, this } },
+          m_headerForm{ new HeaderFormWidget{ this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
         setupHelpMenu();
         setupLocalIdConnections();
-
-        auto* splitter{ new QSplitter{ Qt::Horizontal, this } };
-        splitter->setChildrenCollapsible(false);
-        splitter->addWidget(m_idPanel);
-        splitter->addWidget(m_explorer);
-
-        auto* centralWidget{ new QWidget{ this } };
-        auto* layout{ new QVBoxLayout{ centralWidget } };
-        layout->addWidget(splitter);
-
-        setCentralWidget(centralWidget);
+        setupTabs();
     }
 
     void MainWindow::setupStatusBar(const dnv::vista::sdk::Gmod& gmod)
@@ -162,4 +155,24 @@ namespace qvistools
             m_explorer->revealPath(path);
         });
     }
+
+    void MainWindow::setupTabs()
+    {
+        auto* splitter{ new QSplitter{ Qt::Horizontal } };
+        splitter->setChildrenCollapsible(false);
+        splitter->addWidget(m_idPanel);
+        splitter->addWidget(m_explorer);
+
+        auto* dataChannelListTab{ new QWidget };
+        auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListTab } };
+        dataChannelListLayout->addWidget(m_headerForm);
+        dataChannelListLayout->addStretch(1);
+
+        auto* tabs{ new QTabWidget{ this } };
+        tabs->addTab(splitter, tr("Local/Universal ID"));
+        tabs->addTab(dataChannelListTab, tr("Data Channel List"));
+
+        setCentralWidget(tabs);
+    }
+
 } // namespace qvistools

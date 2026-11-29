@@ -10,6 +10,7 @@ namespace dnv::vista::sdk
 namespace qvistools
 {
     class GmodExplorer;
+    class HeaderFormWidget;
     class IdPanel;
 
     class MainWindow final : public QMainWindow
@@ -24,8 +25,10 @@ namespace qvistools
         void setupFileMenu();
         void setupHelpMenu();
         void setupLocalIdConnections();
+        void setupTabs();
 
         IdPanel* m_idPanel;
         GmodExplorer* m_explorer;
+        HeaderFormWidget* m_headerForm;
     };
 } // namespace qvistools
