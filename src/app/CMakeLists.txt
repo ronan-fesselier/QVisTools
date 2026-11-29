@@ -8,6 +8,8 @@ add_executable(${PROJECT_NAME}
 
     main.cpp
 
+    DataChannelList/HeaderFormWidget.cpp
+
     GmodExplorer/GmodExplorer.cpp
     GmodExplorer/GmodSearchBar.cpp
     GmodExplorer/GmodSearchResultDelegate.cpp

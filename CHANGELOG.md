@@ -19,6 +19,7 @@
 - Parsing an existing Local or Universal ID to fill the primary/secondary item slots, metadata tags, verbose mode, and IMO number, switching the Gmod explorer's VIS version if needed
 - Revealing a mapped primary/secondary item slot's node in the Gmod tree from its context menu
 - Converting the Local ID builder's current identifier to another, later VIS version
+- Data Channel List tab, with a Header form (ShipID, ConfigurationReference, VersionInformation, Author, DateCreated) built live as fields change
 
 #### Dependencies
 
