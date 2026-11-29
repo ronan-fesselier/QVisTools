@@ -1,5 +1,7 @@
 #include "Header.h"
 
+#include "viscore/transport/StringNormalization.h"
+
 #include <dnv/vista/sdk/utils/StringUtils.h>
 
 #include <exception>
@@ -11,18 +13,7 @@ namespace viscore::datachannel
     using dnv::vista::sdk::transport::datachannel::ConfigurationReference;
     using dnv::vista::sdk::transport::datachannel::Header;
     using dnv::vista::sdk::transport::datachannel::VersionInformation;
-
-    namespace
-    {
-        std::optional<std::string> nonEmpty(const std::optional<std::string>& value)
-        {
-            if (!value.has_value() || dnv::vista::sdk::string::isNullOrWhiteSpace(*value))
-            {
-                return std::nullopt;
-            }
-            return value;
-        }
-    } // namespace
+    using viscore::transport::nonEmpty;
 
     HeaderBuildResult buildHeader(const HeaderFields& fields)
     {

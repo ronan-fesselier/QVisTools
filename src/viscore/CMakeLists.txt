@@ -15,7 +15,9 @@ add_library(viscore STATIC
     id/ParseId.cpp
     id/UniversalId.cpp
 
+    transport/datachannel/DataChannelId.cpp
     transport/datachannel/Header.cpp
+    transport/StringNormalization.cpp
 )
 
 set_target_properties(viscore
