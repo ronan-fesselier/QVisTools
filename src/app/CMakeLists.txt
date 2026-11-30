@@ -12,6 +12,7 @@ add_executable(${PROJECT_NAME}
     DataChannelList/DataChannelTypeFieldWidget.cpp
     DataChannelList/HeaderFormWidget.cpp
     DataChannelList/RangeFieldWidget.cpp
+    DataChannelList/UnitFieldWidget.cpp
 
     GmodExplorer/GmodExplorer.cpp
     GmodExplorer/GmodSearchBar.cpp
