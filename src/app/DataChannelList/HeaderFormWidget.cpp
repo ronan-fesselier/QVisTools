@@ -1,6 +1,7 @@
 #include "HeaderFormWidget.h"
 
 #include "app/detail/QStringUtils.h"
+#include "app/detail/QWidgetUtils.h"
 #include "app/shared/CustomFieldsEditor.h"
 
 #include <viscore/transport/datachannel/Header.h>
@@ -14,7 +15,6 @@
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
-#include <QSizePolicy>
 #include <QTimeZone>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -23,13 +23,7 @@ namespace qvistools
 {
     namespace
     {
-        constexpr int LINE_EDIT_CONTENT_PADDING{ 24 };
-
-        void setFixedWidthToContent(QLineEdit* edit, const QString& referenceText)
-        {
-            edit->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
-            edit->setMaximumWidth(edit->fontMetrics().horizontalAdvance(referenceText) + LINE_EDIT_CONTENT_PADDING);
-        }
+        using detail::setFixedWidthToContent;
 
         QDateTimeEdit* makeTimestampEdit(QWidget* parent)
         {
