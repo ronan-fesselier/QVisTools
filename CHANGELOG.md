@@ -22,6 +22,8 @@
 - Data Channel List tab, with a Header form (ShipID, ConfigurationReference, VersionInformation, Author, DateCreated, CustomHeaders) built live as fields change
 - CustomHeaders editor, a reusable key/value grid (typed as String, Number, Boolean, Null, or JSON) for the ISO 19848 `xs:any` extension points, with per-row validation errors
 - Shared errors panel below the tabs, showing the errors from the currently active tab
+- Data Channel form, to build a Data Channel's identifier (Local ID, ShortID, NameObject) and property (DataChannelType, Format and Restriction, Range, Unit, QualityCoding, AlertPriority, Name, Remarks, CustomProperties), reusing the CustomHeaders editor for every `xs:any` extension point
+- Data Channels summary table, accumulating built Data Channels with a per-row Remove button, wired into the Data Channel List tab
 
 #### Dependencies
 

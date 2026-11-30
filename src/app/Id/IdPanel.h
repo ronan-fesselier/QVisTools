@@ -3,6 +3,7 @@
 #include <dnv/vista/sdk/core/VisVersions.h>
 
 #include <QGroupBox>
+#include <QString>
 #include <QStringList>
 
 #include <optional>
@@ -28,6 +29,8 @@ namespace qvistools
         void setPrimaryItem(const std::optional<dnv::vista::sdk::GmodPath>& path);
         void setSecondaryItem(const std::optional<dnv::vista::sdk::GmodPath>& path);
         void setVisVersion(dnv::vista::sdk::VisVersion version);
+
+        [[nodiscard]] QString currentNonVerboseLocalIdText() const noexcept;
 
     private:
         void setupLayout();

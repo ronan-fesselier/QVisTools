@@ -3,6 +3,9 @@
 #include "app/detail/QStringUtils.h"
 #include "app/shared/ErrorsPanel.h"
 #include "app/shared/ErrorSources.h"
+#include "app/DataChannelList/DataChannelFormWidget.h"
+#include "app/DataChannelList/DataChannelIdFormWidget.h"
+#include "app/DataChannelList/DataChannelListTableWidget.h"
 #include "app/DataChannelList/HeaderFormWidget.h"
 #include "app/GmodExplorer/GmodExplorer.h"
 #include "app/Id/IdPanel.h"
@@ -17,6 +20,7 @@
 #include <QFrame>
 #include <QLabel>
 #include <QMenuBar>
+#include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
@@ -31,6 +35,7 @@ namespace qvistools
           m_idPanel{ new IdPanel{ gmod.version(), this } },
           m_explorer{ new GmodExplorer{ gmod, this } },
           m_headerForm{ new HeaderFormWidget{ this } },
+          m_dataChannelListTable{ new DataChannelListTableWidget{ this } },
           m_errors{ new ErrorsPanel{ this } }
     {
         setupStatusBar(gmod);
@@ -169,6 +174,19 @@ namespace qvistools
         QObject::connect(m_headerForm, &HeaderFormWidget::errorsChanged, this, [this](const QStringList& errors) {
             m_errors->setErrors(QString::fromLatin1(ErrorSources::HEADER), errors);
         });
+        QObject::connect(
+            m_dataChannelListTable,
+            &DataChannelListTableWidget::errorsChanged,
+            this,
+            [this](const QStringList& errors) {
+                m_errors->setErrors(QString::fromLatin1(ErrorSources::DATA_CHANNEL), errors);
+            });
+
+        QObject::connect(
+            m_dataChannelListTable, &DataChannelListTableWidget::copyFromLocalIdTabRequested, this, [this]() {
+                m_dataChannelListTable->dataChannelFormWidget()->dataChannelIdFormWidget()->setLocalIdText(
+                    m_idPanel->currentNonVerboseLocalIdText());
+            });
     }
 
     void MainWindow::setupTabs()
@@ -178,19 +196,24 @@ namespace qvistools
         hSplitter->addWidget(m_idPanel);
         hSplitter->addWidget(m_explorer);
 
-        auto* dataChannelListTab{ new QWidget };
-        auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListTab } };
+        auto* dataChannelListContent{ new QWidget };
+        auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListContent } };
         dataChannelListLayout->addWidget(m_headerForm);
-        dataChannelListLayout->addStretch(1);
+        dataChannelListLayout->addWidget(m_dataChannelListTable);
+
+        auto* dataChannelListScrollArea{ new QScrollArea };
+        dataChannelListScrollArea->setWidget(dataChannelListContent);
+        dataChannelListScrollArea->setWidgetResizable(true);
 
         auto* tabs{ new QTabWidget{ this } };
         tabs->addTab(hSplitter, tr("Local/Universal ID"));
-        tabs->addTab(dataChannelListTab, tr("Data Channel List"));
+        tabs->addTab(dataChannelListScrollArea, tr("Data Channel List"));
 
         const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
                                                       QString::fromLatin1(ErrorSources::LOCAL_ID),
                                                       QString::fromLatin1(ErrorSources::UNIVERSAL_ID) },
-                                                    { QString::fromLatin1(ErrorSources::HEADER) } };
+                                                    { QString::fromLatin1(ErrorSources::HEADER),
+                                                      QString::fromLatin1(ErrorSources::DATA_CHANNEL) } };
         m_errors->setVisibleSources(errorSourcesByTab.value(tabs->currentIndex()));
         QObject::connect(tabs, &QTabWidget::currentChanged, this, [this, errorSourcesByTab](int index) {
             m_errors->setVisibleSources(errorSourcesByTab.value(index));

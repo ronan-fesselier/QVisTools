@@ -190,6 +190,15 @@ namespace qvistools
         rebuildMetadataRows();
     }
 
+    QString LocalIdBuilderWidget::currentNonVerboseLocalIdText() const noexcept
+    {
+        if (!m_currentBuilder.has_value())
+        {
+            return {};
+        }
+        return detail::toQString(m_currentBuilder->withVerboseMode(false).build().toString());
+    }
+
     void LocalIdBuilderWidget::setupLayout()
     {
         auto* grid{ new QGridLayout{ this } };
