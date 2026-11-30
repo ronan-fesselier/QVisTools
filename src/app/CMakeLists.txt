@@ -65,6 +65,7 @@ target_link_libraries(${PROJECT_NAME}
     PRIVATE
         Qt6::Widgets
         dnv::vista::sdk
+        dnv::vista::sdk::schemas
         viscore
         qvistools::warnings
 )

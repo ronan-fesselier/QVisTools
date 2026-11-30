@@ -14,6 +14,12 @@ namespace qvistools
 {
     class DataChannelFormWidget;
 
+    struct SkippedDataChannel
+    {
+        QString label;
+        QString reason;
+    };
+
     class DataChannelListTableWidget final : public QGroupBox
     {
         Q_OBJECT
@@ -26,6 +32,12 @@ namespace qvistools
 
         [[nodiscard]] DataChannelFormWidget* dataChannelFormWidget() const noexcept;
 
+        void addDataChannel(const dnv::vista::sdk::transport::datachannel::DataChannel& dataChannel);
+
+        void setDataChannels(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
+
+        void setSkippedDataChannels(const std::vector<SkippedDataChannel>& skipped);
+
         void clear();
 
     private:
@@ -33,6 +45,7 @@ namespace qvistools
         void setupConnections();
         void addCurrentDataChannel();
         void removeRow(int row);
+        void editRow(int row);
         void refreshTable();
 
         DataChannelFormWidget* m_formWidget;
@@ -40,6 +53,7 @@ namespace qvistools
         QTableWidget* m_table;
 
         std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;
+        std::vector<SkippedDataChannel> m_skippedDataChannels;
 
     signals:
         void dataChannelsChanged();

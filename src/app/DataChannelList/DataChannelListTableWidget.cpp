@@ -4,6 +4,7 @@
 #include "DataChannelFormWidget.h"
 #include "DataChannelIdFormWidget.h"
 
+#include <QColor>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QPushButton>
@@ -35,9 +36,32 @@ namespace qvistools
         return m_formWidget;
     }
 
+    void DataChannelListTableWidget::addDataChannel(
+        const dnv::vista::sdk::transport::datachannel::DataChannel& dataChannel)
+    {
+        m_dataChannels.push_back(dataChannel);
+        refreshTable();
+        emit dataChannelsChanged();
+    }
+
+    void DataChannelListTableWidget::setDataChannels(
+        const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels)
+    {
+        m_dataChannels = dataChannels;
+        refreshTable();
+        emit dataChannelsChanged();
+    }
+
+    void DataChannelListTableWidget::setSkippedDataChannels(const std::vector<SkippedDataChannel>& skipped)
+    {
+        m_skippedDataChannels = skipped;
+        refreshTable();
+    }
+
     void DataChannelListTableWidget::clear()
     {
         m_dataChannels.clear();
+        m_skippedDataChannels.clear();
         refreshTable();
         emit dataChannelsChanged();
     }
@@ -83,6 +107,18 @@ namespace qvistools
             &DataChannelIdFormWidget::copyFromLocalIdTabRequested,
             this,
             &DataChannelListTableWidget::copyFromLocalIdTabRequested);
+
+        QObject::connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int row, int) { editRow(row); });
+    }
+
+    void DataChannelListTableWidget::editRow(int row)
+    {
+        if (row < 0 || static_cast<std::size_t>(row) >= m_dataChannels.size())
+        {
+            return;
+        }
+
+        m_formWidget->setDataChannel(m_dataChannels[static_cast<std::size_t>(row)]);
     }
 
     void DataChannelListTableWidget::addCurrentDataChannel()
@@ -112,7 +148,7 @@ namespace qvistools
 
     void DataChannelListTableWidget::refreshTable()
     {
-        m_table->setRowCount(static_cast<int>(m_dataChannels.size()));
+        m_table->setRowCount(static_cast<int>(m_dataChannels.size() + m_skippedDataChannels.size()));
 
         for (std::size_t i{ 0 }; i < m_dataChannels.size(); ++i)
         {
@@ -133,6 +169,28 @@ namespace qvistools
             auto* removeButton{ new QPushButton{ tr("Remove"), m_table } };
             QObject::connect(removeButton, &QPushButton::clicked, this, [this, row]() { removeRow(row); });
             m_table->setCellWidget(row, 3, removeButton);
+        }
+
+        for (std::size_t i{ 0 }; i < m_skippedDataChannels.size(); ++i)
+        {
+            const auto& skipped{ m_skippedDataChannels[i] };
+            const auto row{ static_cast<int>(m_dataChannels.size() + i) };
+
+            auto* localIdItem{ new QTableWidgetItem{ skipped.label } };
+            auto* shortIdItem{ new QTableWidgetItem{} };
+            auto* typeItem{ new QTableWidgetItem{ tr("Skipped: %1").arg(skipped.reason) } };
+
+            for (auto* item : { localIdItem, shortIdItem, typeItem })
+            {
+                item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
+                item->setBackground(QColor{ 0x40, 0x20, 0x20 });
+                item->setForeground(QColor{ 0xe0, 0x80, 0x80 });
+            }
+
+            m_table->setItem(row, 0, localIdItem);
+            m_table->setItem(row, 1, shortIdItem);
+            m_table->setItem(row, 2, typeItem);
+            m_table->setCellWidget(row, 3, nullptr);
         }
     }
 } // namespace qvistools

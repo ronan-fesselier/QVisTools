@@ -14,6 +14,7 @@
 #include <QIcon>
 #include <QLabel>
 #include <QLineEdit>
+#include <QSignalBlocker>
 #include <QTimeZone>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -75,6 +76,56 @@ namespace qvistools
     const std::optional<dnv::vista::sdk::transport::datachannel::Header>& HeaderFormWidget::header() const noexcept
     {
         return m_header;
+    }
+
+    void HeaderFormWidget::setHeader(const dnv::vista::sdk::transport::datachannel::Header& header)
+    {
+        const QSignalBlocker shipIdBlocker{ m_shipIdEdit };
+        const QSignalBlocker configurationIdBlocker{ m_configurationIdEdit };
+        const QSignalBlocker configurationVersionCheckBoxBlocker{ m_configurationVersionCheckBox };
+        const QSignalBlocker configurationVersionEditBlocker{ m_configurationVersionEdit };
+        const QSignalBlocker configurationTimeStampEditBlocker{ m_configurationTimeStampEdit };
+        const QSignalBlocker versionInformationBoxBlocker{ m_versionInformationBox };
+        const QSignalBlocker authorBoxBlocker{ m_authorBox };
+        const QSignalBlocker authorEditBlocker{ m_authorEdit };
+        const QSignalBlocker dateCreatedBoxBlocker{ m_dateCreatedBox };
+        const QSignalBlocker dateCreatedEditBlocker{ m_dateCreatedEdit };
+
+        m_shipIdEdit->setText(detail::toQString(header.shipId().toString()));
+        m_configurationIdEdit->setText(detail::toQString(header.dataChannelListId().id()));
+
+        const auto hasVersion{ header.dataChannelListId().version().has_value() };
+        m_configurationVersionCheckBox->setChecked(hasVersion);
+        m_configurationVersionEdit->setEnabled(hasVersion);
+        m_configurationVersionEdit->setText(
+            hasVersion ? detail::toQString(*header.dataChannelListId().version()) : QString{});
+
+        m_configurationTimeStampEdit->setDateTime(
+            QDateTime::fromString(
+                detail::toQString(header.dataChannelListId().timeStamp().toString()), Qt::ISODateWithMs)
+                .toUTC());
+
+        m_versionInformationBox->setChecked(header.versionInformation().has_value());
+
+        const auto hasAuthor{ header.author().has_value() };
+        m_authorBox->setChecked(hasAuthor);
+        m_authorEdit->setText(hasAuthor ? detail::toQString(*header.author()) : QString{});
+
+        const auto hasDateCreated{ header.dateCreated().has_value() };
+        m_dateCreatedBox->setChecked(hasDateCreated);
+        if (hasDateCreated)
+        {
+            m_dateCreatedEdit->setDateTime(
+                QDateTime::fromString(detail::toQString(header.dateCreated()->toString()), Qt::ISODateWithMs).toUTC());
+        }
+        else
+        {
+            m_dateCreatedEdit->setDateTime(QDateTime::currentDateTimeUtc());
+        }
+
+        m_customHeadersEditor->setCustomFields(header.customHeaders());
+
+        rebuildHeader();
     }
 
     void HeaderFormWidget::setupLayout()
