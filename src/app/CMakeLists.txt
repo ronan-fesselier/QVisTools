@@ -14,6 +14,8 @@ add_executable(${PROJECT_NAME}
     DataChannelList/DataChannelTypeFieldWidget.cpp
     DataChannelList/FormatFieldWidget.cpp
     DataChannelList/HeaderFormWidget.cpp
+    DataChannelList/JsonPreviewWidget.cpp
+    DataChannelList/JsonSyntaxHighlighter.cpp
     DataChannelList/PropertyFormWidget.cpp
     DataChannelList/RangeFieldWidget.cpp
     DataChannelList/RestrictionFieldWidget.cpp
