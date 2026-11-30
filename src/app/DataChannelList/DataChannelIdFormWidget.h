@@ -27,6 +27,8 @@ namespace qvistools
 
         void setLocalIdText(const QString& localIdText);
 
+        void setDataChannelId(const dnv::vista::sdk::transport::datachannel::DataChannelId& dataChannelId);
+
         void clear();
 
     private:
@@ -39,12 +41,14 @@ namespace qvistools
         QLineEdit* m_localIdEdit;
         QPushButton* m_copyFromLocalIdTabButton;
         QLineEdit* m_shortIdEdit;
+        QPushButton* m_generateShortIdButton;
 
         QGroupBox* m_nameObjectBox;
         QLineEdit* m_namingRuleEdit;
         CustomFieldsEditor* m_customNameObjectsEditor;
 
         std::optional<std::string> m_localIdText;
+        QStringList m_customNameObjectsErrors;
         std::optional<dnv::vista::sdk::transport::datachannel::DataChannelId> m_dataChannelId;
 
     signals:
