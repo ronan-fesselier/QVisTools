@@ -9,5 +9,6 @@ add_doctest_executable(viscore-tests
         ${VIS_CORE_TESTS_SOURCES}
     LIBRARIES
         viscore
+        dnv::vista::sdk::schemas
         qvistools::warnings
 )
