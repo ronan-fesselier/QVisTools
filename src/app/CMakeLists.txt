@@ -9,6 +9,7 @@ add_executable(${PROJECT_NAME}
     main.cpp
 
     DataChannelList/DataChannelIdFormWidget.cpp
+    DataChannelList/DataChannelTypeFieldWidget.cpp
     DataChannelList/HeaderFormWidget.cpp
 
     GmodExplorer/GmodExplorer.cpp
