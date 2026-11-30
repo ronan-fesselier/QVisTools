@@ -36,6 +36,8 @@ add_executable(${PROJECT_NAME}
     Id/ParseIdWidget.cpp
     Id/UniversalIdBuilderWidget.cpp
 
+    json/JsonSchemaValidator.cpp
+
     MainWindow/MainWindow.cpp
 
     shared/serialization/QJsonSerializableDocument.cpp

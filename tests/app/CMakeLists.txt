@@ -7,6 +7,7 @@ file(GLOB_RECURSE APP_TESTS_SOURCES CONFIGURE_DEPENDS "*.cpp")
 add_doctest_executable(app-tests
     SOURCES
         ${APP_TESTS_SOURCES}
+        "${QVIS_TOOLS_SOURCE_DIR}/app/json/JsonSchemaValidator.cpp"
         "${QVIS_TOOLS_SOURCE_DIR}/app/shared/serialization/QJsonSerializableDocument.cpp"
     LIBRARIES
         Qt6::Core
