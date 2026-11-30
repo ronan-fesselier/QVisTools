@@ -25,6 +25,8 @@ namespace qvistools
 
         [[nodiscard]] const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header() const noexcept;
 
+        void setHeader(const dnv::vista::sdk::transport::datachannel::Header& header);
+
     private:
         void setupLayout();
         void setupConnections();

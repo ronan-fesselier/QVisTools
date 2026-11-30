@@ -7,4 +7,5 @@ namespace qvistools::ErrorSources
     inline constexpr auto UNIVERSAL_ID = "universalId";
     inline constexpr auto HEADER = "header";
     inline constexpr auto DATA_CHANNEL = "dataChannel";
+    inline constexpr auto IMPORT = "import";
 } // namespace qvistools::ErrorSources
