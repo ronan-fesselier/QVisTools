@@ -9,6 +9,7 @@ add_executable(${PROJECT_NAME}
     main.cpp
 
     DataChannelList/DataChannelFormWidget.cpp
+    DataChannelList/DataChannelListTableWidget.cpp
     DataChannelList/DataChannelIdFormWidget.cpp
     DataChannelList/DataChannelTypeFieldWidget.cpp
     DataChannelList/FormatFieldWidget.cpp
