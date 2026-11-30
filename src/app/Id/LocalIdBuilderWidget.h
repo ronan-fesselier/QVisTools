@@ -44,6 +44,8 @@ namespace qvistools
 
         void applyConvertedBuilder(const dnv::vista::sdk::LocalIdBuilder& builder);
 
+        [[nodiscard]] QString currentNonVerboseLocalIdText() const noexcept;
+
     private:
         void setupLayout();
         void setupConnections();

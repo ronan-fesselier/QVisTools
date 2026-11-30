@@ -38,6 +38,11 @@ namespace qvistools
         m_universalIdBuilder->setVisVersion(version);
     }
 
+    QString IdPanel::currentNonVerboseLocalIdText() const noexcept
+    {
+        return m_builder->currentNonVerboseLocalIdText();
+    }
+
     void IdPanel::setupLayout()
     {
         auto* layout{ new QVBoxLayout{ this } };
