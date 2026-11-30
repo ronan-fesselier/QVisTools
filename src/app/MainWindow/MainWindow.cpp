@@ -7,6 +7,7 @@
 #include "app/DataChannelList/DataChannelIdFormWidget.h"
 #include "app/DataChannelList/DataChannelListTableWidget.h"
 #include "app/DataChannelList/HeaderFormWidget.h"
+#include "app/DataChannelList/JsonPreviewWidget.h"
 #include "app/GmodExplorer/GmodExplorer.h"
 #include "app/Id/IdPanel.h"
 
@@ -36,6 +37,7 @@ namespace qvistools
           m_explorer{ new GmodExplorer{ gmod, this } },
           m_headerForm{ new HeaderFormWidget{ this } },
           m_dataChannelListTable{ new DataChannelListTableWidget{ this } },
+          m_jsonPreview{ new JsonPreviewWidget{ this } },
           m_errors{ new ErrorsPanel{ this } }
     {
         setupStatusBar(gmod);
@@ -182,6 +184,12 @@ namespace qvistools
                 m_errors->setErrors(QString::fromLatin1(ErrorSources::DATA_CHANNEL), errors);
             });
 
+        QObject::connect(m_headerForm, &HeaderFormWidget::headerChanged, m_jsonPreview, &JsonPreviewWidget::setHeader);
+
+        QObject::connect(m_dataChannelListTable, &DataChannelListTableWidget::dataChannelsChanged, this, [this]() {
+            m_jsonPreview->setDataChannels(m_dataChannelListTable->dataChannels());
+        });
+
         QObject::connect(
             m_dataChannelListTable, &DataChannelListTableWidget::copyFromLocalIdTabRequested, this, [this]() {
                 m_dataChannelListTable->dataChannelFormWidget()->dataChannelIdFormWidget()->setLocalIdText(
@@ -205,9 +213,16 @@ namespace qvistools
         dataChannelListScrollArea->setWidget(dataChannelListContent);
         dataChannelListScrollArea->setWidgetResizable(true);
 
+        auto* dataChannelListSplitter{ new QSplitter{ Qt::Horizontal } };
+        dataChannelListSplitter->setChildrenCollapsible(false);
+        dataChannelListSplitter->addWidget(dataChannelListScrollArea);
+        dataChannelListSplitter->addWidget(m_jsonPreview);
+        dataChannelListSplitter->setStretchFactor(0, 2);
+        dataChannelListSplitter->setStretchFactor(1, 1);
+
         auto* tabs{ new QTabWidget{ this } };
         tabs->addTab(hSplitter, tr("Local/Universal ID"));
-        tabs->addTab(dataChannelListScrollArea, tr("Data Channel List"));
+        tabs->addTab(dataChannelListSplitter, tr("Data Channel List"));
 
         const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
                                                       QString::fromLatin1(ErrorSources::LOCAL_ID),

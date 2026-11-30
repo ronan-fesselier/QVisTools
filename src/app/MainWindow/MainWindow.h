@@ -14,6 +14,7 @@ namespace qvistools
     class GmodExplorer;
     class HeaderFormWidget;
     class IdPanel;
+    class JsonPreviewWidget;
 
     class MainWindow final : public QMainWindow
     {
@@ -34,6 +35,7 @@ namespace qvistools
         GmodExplorer* m_explorer;
         HeaderFormWidget* m_headerForm;
         DataChannelListTableWidget* m_dataChannelListTable;
+        JsonPreviewWidget* m_jsonPreview;
         ErrorsPanel* m_errors;
     };
 } // namespace qvistools

@@ -24,6 +24,7 @@
 - Shared errors panel below the tabs, showing the errors from the currently active tab
 - Data Channel form, to build a Data Channel's identifier (Local ID, ShortID, NameObject) and property (DataChannelType, Format and Restriction, Range, Unit, QualityCoding, AlertPriority, Name, Remarks, CustomProperties), reusing the CustomHeaders editor for every `xs:any` extension point
 - Data Channels summary table, accumulating built Data Channels with a per-row Remove button, wired into the Data Channel List tab
+- JSON preview of the Header and Data Channels, syntax-highlighted and updated live, with an Export button
 
 #### Dependencies
 
