@@ -13,6 +13,8 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSignalBlocker>
+#include <QUuid>
 #include <QVBoxLayout>
 
 namespace qvistools
@@ -27,6 +29,7 @@ namespace qvistools
           m_localIdEdit{ new QLineEdit{ this } },
           m_copyFromLocalIdTabButton{ new QPushButton{ tr("Copy from Local ID tab"), this } },
           m_shortIdEdit{ new QLineEdit{ this } },
+          m_generateShortIdButton{ new QPushButton{ tr("Generate UUID v5"), this } },
           m_nameObjectBox{ new QGroupBox{ tr("NameObject"), this } },
           m_namingRuleEdit{ new QLineEdit{ m_nameObjectBox } },
           m_customNameObjectsEditor{ new CustomFieldsEditor{ tr("CustomNameObjects"), m_nameObjectBox } }
@@ -49,9 +52,36 @@ namespace qvistools
         rebuildDataChannelId();
     }
 
+    void DataChannelIdFormWidget::setDataChannelId(
+        const dnv::vista::sdk::transport::datachannel::DataChannelId& dataChannelId)
+    {
+        m_localIdEdit->setText(detail::toQString(dataChannelId.localId().toString()));
+        m_generateShortIdButton->setEnabled(true);
+
+        m_shortIdEdit->setText(
+            dataChannelId.shortId().has_value() ? detail::toQString(*dataChannelId.shortId()) : QString{});
+
+        if (dataChannelId.nameObject().has_value())
+        {
+            const QSignalBlocker nameObjectBoxBlocker{ m_nameObjectBox };
+            m_nameObjectBox->setChecked(true);
+            m_namingRuleEdit->setText(detail::toQString(dataChannelId.nameObject()->namingRule()));
+            m_customNameObjectsEditor->setCustomFields(dataChannelId.nameObject()->customNameObjects());
+        }
+        else
+        {
+            m_nameObjectBox->setChecked(false);
+            m_namingRuleEdit->clear();
+            m_customNameObjectsEditor->clear();
+        }
+
+        rebuildDataChannelId();
+    }
+
     void DataChannelIdFormWidget::clear()
     {
         m_localIdEdit->clear();
+        m_generateShortIdButton->setEnabled(false);
         m_shortIdEdit->clear();
         m_nameObjectBox->setChecked(false);
         m_namingRuleEdit->clear();
@@ -68,6 +98,9 @@ namespace qvistools
 
         m_shortIdEdit->setPlaceholderText(tr("e.g. 0010"));
         m_shortIdEdit->setToolTip(tr("ShortID (ISO 19848 Table 15)"));
+        setFixedWidthToContent(m_shortIdEdit, QStringLiteral("xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"));
+        m_generateShortIdButton->setToolTip(tr("Generate a UUID v5 derived from the Local ID"));
+        m_generateShortIdButton->setEnabled(false);
 
         auto* grid{ new QGridLayout };
         grid->addWidget(new QLabel{ tr("LocalID") }, 0, 0);
@@ -76,6 +109,7 @@ namespace qvistools
 
         grid->addWidget(new QLabel{ tr("ShortID") }, 1, 0);
         grid->addWidget(m_shortIdEdit, 1, 1);
+        grid->addWidget(m_generateShortIdButton, 1, 2);
 
         grid->setColumnStretch(1, 1);
 
@@ -108,7 +142,13 @@ namespace qvistools
     {
         QObject::connect(m_localIdEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
             m_localIdText = text.isEmpty() ? std::nullopt : std::make_optional(text.toStdString());
+            m_generateShortIdButton->setEnabled(!text.isEmpty());
             rebuildDataChannelId();
+        });
+
+        QObject::connect(m_generateShortIdButton, &QPushButton::clicked, this, [this]() {
+            const auto uuid{ QUuid::createUuidV5(QUuid{}, m_localIdEdit->text()) };
+            m_shortIdEdit->setText(uuid.toString(QUuid::WithoutBraces));
         });
 
         QObject::connect(
@@ -123,7 +163,8 @@ namespace qvistools
         QObject::connect(
             m_namingRuleEdit, &QLineEdit::textChanged, this, &DataChannelIdFormWidget::rebuildDataChannelId);
         QObject::connect(
-            m_customNameObjectsEditor, &CustomFieldsEditor::errorsChanged, this, [this](const QStringList&) {
+            m_customNameObjectsEditor, &CustomFieldsEditor::errorsChanged, this, [this](const QStringList& errors) {
+                m_customNameObjectsErrors = errors;
                 rebuildDataChannelId();
             });
     }
@@ -134,7 +175,7 @@ namespace qvistools
         {
             m_dataChannelId = std::nullopt;
             emit dataChannelIdChanged(m_dataChannelId);
-            emit errorsChanged({});
+            emit errorsChanged(m_customNameObjectsErrors);
             return;
         }
 
@@ -152,7 +193,7 @@ namespace qvistools
 
         const auto result{ viscore::datachannel::buildDataChannelId(fields) };
 
-        m_dataChannelId = result.dataChannelId;
+        m_dataChannelId = m_customNameObjectsErrors.isEmpty() ? result.dataChannelId : std::nullopt;
         emit dataChannelIdChanged(m_dataChannelId);
 
         QStringList lines;
@@ -160,6 +201,7 @@ namespace qvistools
         {
             lines << detail::toQString(error.message);
         }
+        lines << m_customNameObjectsErrors;
         emit errorsChanged(lines);
     }
 } // namespace qvistools
