@@ -24,6 +24,7 @@ namespace qvistools
         void setupConnections();
         void importDataChannelListFromFile();
         void clearImportErrorsIfNotImporting();
+        void clearAll();
 
         IdPanel* m_idPanel;
         ErrorsPanel* m_errors;
@@ -32,6 +33,7 @@ namespace qvistools
         DataChannelListTableWidget* m_dataChannelListTable;
         JsonPreviewWidget* m_jsonPreview;
         QPushButton* m_importButton;
+        QPushButton* m_clearButton;
 
         bool m_isImporting{ false };
     };

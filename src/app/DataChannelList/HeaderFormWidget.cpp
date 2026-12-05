@@ -128,6 +128,42 @@ namespace qvistools
         rebuildHeader();
     }
 
+    void HeaderFormWidget::clear()
+    {
+        const QSignalBlocker shipIdBlocker{ m_shipIdEdit };
+        const QSignalBlocker configurationIdBlocker{ m_configurationIdEdit };
+        const QSignalBlocker configurationVersionCheckBoxBlocker{ m_configurationVersionCheckBox };
+        const QSignalBlocker configurationVersionEditBlocker{ m_configurationVersionEdit };
+        const QSignalBlocker configurationTimeStampEditBlocker{ m_configurationTimeStampEdit };
+        const QSignalBlocker versionInformationBoxBlocker{ m_versionInformationBox };
+        const QSignalBlocker authorBoxBlocker{ m_authorBox };
+        const QSignalBlocker authorEditBlocker{ m_authorEdit };
+        const QSignalBlocker dateCreatedBoxBlocker{ m_dateCreatedBox };
+        const QSignalBlocker dateCreatedEditBlocker{ m_dateCreatedEdit };
+
+        m_shipIdEdit->clear();
+        m_configurationIdEdit->clear();
+
+        m_configurationVersionCheckBox->setChecked(false);
+        m_configurationVersionEdit->setEnabled(false);
+        m_configurationVersionEdit->clear();
+
+        m_configurationTimeStampEdit->setDateTime(QDateTime::currentDateTimeUtc());
+
+        m_versionInformationBox->setChecked(false);
+
+        m_authorBox->setChecked(false);
+        m_authorEdit->clear();
+
+        m_dateCreatedBox->setChecked(false);
+        m_dateCreatedEdit->setDateTime(QDateTime::currentDateTimeUtc());
+
+        m_customHeadersEditor->clear();
+        m_customHeadersErrors.clear();
+
+        rebuildHeader();
+    }
+
     void HeaderFormWidget::setupLayout()
     {
         auto* form{ new QFormLayout };
