@@ -19,6 +19,7 @@
 
 #include <QFile>
 #include <QFileDialog>
+#include <QHBoxLayout>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -38,7 +39,8 @@ namespace qvistools
           m_headerForm{ new HeaderFormWidget{ this } },
           m_dataChannelListTable{ new DataChannelListTableWidget{ this } },
           m_jsonPreview{ new JsonPreviewWidget{ this } },
-          m_importButton{ new QPushButton{ tr("Import..."), this } }
+          m_importButton{ new QPushButton{ tr("Import..."), this } },
+          m_clearButton{ new QPushButton{ tr("Clear"), this } }
     {
         setupLayout();
         setupConnections();
@@ -46,9 +48,14 @@ namespace qvistools
 
     void DataChannelListTabWidget::setupLayout()
     {
+        auto* buttonsRow{ new QHBoxLayout };
+        buttonsRow->addWidget(m_importButton);
+        buttonsRow->addWidget(m_clearButton);
+        buttonsRow->addStretch(1);
+
         auto* dataChannelListContent{ new QWidget };
         auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListContent } };
-        dataChannelListLayout->addWidget(m_importButton, 0, Qt::AlignLeft);
+        dataChannelListLayout->addLayout(buttonsRow);
         dataChannelListLayout->addWidget(m_headerForm);
         dataChannelListLayout->addWidget(m_dataChannelListTable);
 
@@ -104,6 +111,8 @@ namespace qvistools
 
         QObject::connect(
             m_importButton, &QPushButton::clicked, this, &DataChannelListTabWidget::importDataChannelListFromFile);
+
+        QObject::connect(m_clearButton, &QPushButton::clicked, this, &DataChannelListTabWidget::clearAll);
     }
 
     void DataChannelListTabWidget::importDataChannelListFromFile()
@@ -114,6 +123,8 @@ namespace qvistools
         {
             return;
         }
+
+        clearAll();
 
         QFile file{ fileName };
         if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
@@ -209,6 +220,18 @@ namespace qvistools
         {
             return;
         }
+        m_errors->setErrors(QString::fromLatin1(ErrorSources::IMPORT), {});
+    }
+
+    void DataChannelListTabWidget::clearAll()
+    {
+        m_isImporting = true;
+        m_headerForm->clear();
+        m_dataChannelListTable->clear();
+        m_isImporting = false;
+
+        m_errors->setErrors(QString::fromLatin1(ErrorSources::HEADER), {});
+        m_errors->setErrors(QString::fromLatin1(ErrorSources::DATA_CHANNEL), {});
         m_errors->setErrors(QString::fromLatin1(ErrorSources::IMPORT), {});
     }
 } // namespace qvistools
