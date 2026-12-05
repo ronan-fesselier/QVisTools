@@ -2,8 +2,6 @@
 
 #include <QMainWindow>
 
-class QPushButton;
-
 namespace dnv::vista::sdk
 {
     class Gmod;
@@ -11,12 +9,10 @@ namespace dnv::vista::sdk
 
 namespace qvistools
 {
-    class DataChannelListTableWidget;
+    class DataChannelListTabWidget;
     class ErrorsPanel;
     class GmodExplorer;
-    class HeaderFormWidget;
     class IdPanel;
-    class JsonPreviewWidget;
 
     class MainWindow final : public QMainWindow
     {
@@ -32,14 +28,10 @@ namespace qvistools
         void setupLocalIdConnections();
         void setupErrorRouting();
         void setupTabs();
-        void importDataChannelListFromFile();
 
         IdPanel* m_idPanel;
         GmodExplorer* m_explorer;
-        HeaderFormWidget* m_headerForm;
-        DataChannelListTableWidget* m_dataChannelListTable;
-        JsonPreviewWidget* m_jsonPreview;
-        QPushButton* m_importButton;
         ErrorsPanel* m_errors;
+        DataChannelListTabWidget* m_dataChannelListTab;
     };
 } // namespace qvistools

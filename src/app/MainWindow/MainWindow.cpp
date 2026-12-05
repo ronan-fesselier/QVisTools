@@ -3,42 +3,23 @@
 #include "app/detail/QStringUtils.h"
 #include "app/shared/ErrorsPanel.h"
 #include "app/shared/ErrorSources.h"
-#include "app/DataChannelList/DataChannelFormWidget.h"
-#include "app/DataChannelList/DataChannelIdFormWidget.h"
-#include "app/DataChannelList/DataChannelListTableWidget.h"
-#include "app/DataChannelList/HeaderFormWidget.h"
-#include "app/DataChannelList/JsonPreviewWidget.h"
+#include "app/DataChannelList/DataChannelListTabWidget.h"
 #include "app/GmodExplorer/GmodExplorer.h"
 #include "app/Id/IdPanel.h"
-#include "app/json/JsonSchemaValidator.h"
-
-#include <viscore/transport/datachannel/Import.h>
 
 #include <dnv/vista/sdk/core/Gmod.h>
 #include <dnv/vista/sdk/core/GmodPath.h>
-#include <dnv/vista/sdk/transport/serialization/json/datachannel/Extensions.h>
 #include <dnv/vista/sdk/Version.h>
-
-#include <SchemasRegistry.h>
 
 #include <QAction>
 #include <QApplication>
 #include <QDialog>
-#include <QFile>
-#include <QFileDialog>
 #include <QFrame>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QLabel>
 #include <QMenuBar>
-#include <QMessageBox>
-#include <QPushButton>
-#include <QScrollArea>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QTabWidget>
-#include <QTextStream>
 #include <QVBoxLayout>
 
 #include <iterator>
@@ -49,11 +30,8 @@ namespace qvistools
         : QMainWindow{ parent },
           m_idPanel{ new IdPanel{ gmod.version(), this } },
           m_explorer{ new GmodExplorer{ gmod, this } },
-          m_headerForm{ new HeaderFormWidget{ this } },
-          m_dataChannelListTable{ new DataChannelListTableWidget{ this } },
-          m_jsonPreview{ new JsonPreviewWidget{ this } },
-          m_importButton{ new QPushButton{ tr("Import..."), this } },
-          m_errors{ new ErrorsPanel{ this } }
+          m_errors{ new ErrorsPanel{ this } },
+          m_dataChannelListTab{ new DataChannelListTabWidget{ m_idPanel, m_errors, this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
@@ -188,109 +166,6 @@ namespace qvistools
             m_idPanel, &IdPanel::errorsChanged, this, [this](const QString& source, const QStringList& errors) {
                 m_errors->setErrors(source, errors);
             });
-        QObject::connect(m_headerForm, &HeaderFormWidget::errorsChanged, this, [this](const QStringList& errors) {
-            m_errors->setErrors(QString::fromLatin1(ErrorSources::HEADER), errors);
-        });
-        QObject::connect(
-            m_dataChannelListTable,
-            &DataChannelListTableWidget::errorsChanged,
-            this,
-            [this](const QStringList& errors) {
-                m_errors->setErrors(QString::fromLatin1(ErrorSources::DATA_CHANNEL), errors);
-            });
-
-        QObject::connect(m_headerForm, &HeaderFormWidget::headerChanged, m_jsonPreview, &JsonPreviewWidget::setHeader);
-
-        QObject::connect(m_dataChannelListTable, &DataChannelListTableWidget::dataChannelsChanged, this, [this]() {
-            m_jsonPreview->setDataChannels(m_dataChannelListTable->dataChannels());
-        });
-
-        QObject::connect(
-            m_dataChannelListTable, &DataChannelListTableWidget::copyFromLocalIdTabRequested, this, [this]() {
-                m_dataChannelListTable->dataChannelFormWidget()->dataChannelIdFormWidget()->setLocalIdText(
-                    m_idPanel->currentNonVerboseLocalIdText());
-            });
-
-        QObject::connect(m_importButton, &QPushButton::clicked, this, &MainWindow::importDataChannelListFromFile);
-    }
-
-    void MainWindow::importDataChannelListFromFile()
-    {
-        const auto fileName{ QFileDialog::getOpenFileName(
-            this, tr("Import Data Channel List"), QString{}, tr("JSON Files (*.json)")) };
-        if (fileName.isEmpty())
-        {
-            return;
-        }
-
-        QFile file{ fileName };
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
-        {
-            QMessageBox::warning(this, tr("Import failed"), tr("Could not open file: %1").arg(fileName));
-            return;
-        }
-
-        QTextStream stream{ &file };
-        const auto jsonText{ stream.readAll() };
-
-        QStringList schemaErrors;
-        if (const auto* schemaBlob{ dnv::vista::sdk::schemas::find("DataChannelList.schema.json") })
-        {
-            const auto schemaText{ schemaBlob->str() };
-            const auto schemaDocument{ QJsonDocument::fromJson(
-                QByteArray::fromRawData(schemaText.data(), static_cast<qsizetype>(schemaText.size()))) };
-            const auto documentDocument{ QJsonDocument::fromJson(jsonText.toUtf8()) };
-            if (!documentDocument.isNull())
-            {
-                json::JsonSchemaValidator validator{ schemaDocument.isArray() ? QJsonValue{ schemaDocument.array() }
-                                                                              : QJsonValue{ schemaDocument.object() } };
-                const auto validation{ validator.validate(
-                    documentDocument.isArray() ? QJsonValue{ documentDocument.array() }
-                                               : QJsonValue{ documentDocument.object() }) };
-                for (const auto& error : validation.errors())
-                {
-                    schemaErrors << error.toString();
-                }
-            }
-        }
-
-        const auto result{ viscore::datachannel::importDataChannelList(jsonText.toStdString()) };
-        if (!result.package.has_value())
-        {
-            QStringList fatalErrors{ schemaErrors };
-            for (const auto& error : result.fatalErrors)
-            {
-                fatalErrors << detail::toQString(error);
-            }
-            m_errors->setErrors(QString::fromLatin1(ErrorSources::IMPORT), fatalErrors);
-            QMessageBox::warning(
-                this, tr("Import failed"), tr("The file could not be imported. See the Errors panel for details."));
-            return;
-        }
-
-        m_headerForm->setHeader(result.package->package().header());
-        m_dataChannelListTable->setDataChannels(result.package->dataChannelList().dataChannels());
-
-        QStringList importErrors{ schemaErrors };
-        std::vector<SkippedDataChannel> skippedForTable;
-        for (const auto& skipped : result.skippedDataChannels)
-        {
-            importErrors << tr("DataChannel[%1] (%2): %3")
-                                .arg(skipped.index)
-                                .arg(detail::toQString(skipped.label), detail::toQString(skipped.reason));
-            skippedForTable.push_back({ detail::toQString(skipped.label), detail::toQString(skipped.reason) });
-        }
-        m_errors->setErrors(QString::fromLatin1(ErrorSources::IMPORT), importErrors);
-        m_dataChannelListTable->setSkippedDataChannels(skippedForTable);
-
-        if (!result.skippedDataChannels.empty())
-        {
-            QMessageBox::warning(
-                this,
-                tr("Import completed with warnings"),
-                tr("%1 Data Channel(s) could not be imported and were skipped. See the Errors panel for details.")
-                    .arg(result.skippedDataChannels.size()));
-        }
     }
 
     void MainWindow::setupTabs()
@@ -300,26 +175,9 @@ namespace qvistools
         hSplitter->addWidget(m_idPanel);
         hSplitter->addWidget(m_explorer);
 
-        auto* dataChannelListContent{ new QWidget };
-        auto* dataChannelListLayout{ new QVBoxLayout{ dataChannelListContent } };
-        dataChannelListLayout->addWidget(m_importButton, 0, Qt::AlignLeft);
-        dataChannelListLayout->addWidget(m_headerForm);
-        dataChannelListLayout->addWidget(m_dataChannelListTable);
-
-        auto* dataChannelListScrollArea{ new QScrollArea };
-        dataChannelListScrollArea->setWidget(dataChannelListContent);
-        dataChannelListScrollArea->setWidgetResizable(true);
-
-        auto* dataChannelListSplitter{ new QSplitter{ Qt::Horizontal } };
-        dataChannelListSplitter->setChildrenCollapsible(false);
-        dataChannelListSplitter->addWidget(dataChannelListScrollArea);
-        dataChannelListSplitter->addWidget(m_jsonPreview);
-        dataChannelListSplitter->setStretchFactor(0, 2);
-        dataChannelListSplitter->setStretchFactor(1, 1);
-
         auto* tabs{ new QTabWidget{ this } };
         tabs->addTab(hSplitter, tr("Local/Universal ID"));
-        tabs->addTab(dataChannelListSplitter, tr("Data Channel List"));
+        tabs->addTab(m_dataChannelListTab, tr("Data Channel List"));
 
         const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
                                                       QString::fromLatin1(ErrorSources::LOCAL_ID),
