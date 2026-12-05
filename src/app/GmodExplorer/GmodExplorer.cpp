@@ -19,7 +19,6 @@
 #include <QKeyEvent>
 #include <QMenu>
 #include <QMouseEvent>
-#include <QPushButton>
 #include <QStringList>
 #include <QStyle>
 #include <QToolButton>
@@ -80,12 +79,13 @@ namespace qvistools
           m_gmod{ &gmod },
           m_model{ new GmodTreeModel{ *m_gmod, this } },
           m_treeView{ new QTreeView{ this } },
-          m_collapseAllButton{ new QPushButton{ this } },
+          m_collapseAllButton{ new QToolButton{ this } },
           m_versionCombo{ new QComboBox{ this } },
           m_searchBar{ new GmodSearchBar{ gmod, this } },
           m_legendButton{ new QToolButton{ this } }
     {
-        m_collapseAllButton->setIcon(QApplication::style()->standardIcon(QStyle::SP_TitleBarShadeButton));
+        m_collapseAllButton->setIcon(QIcon{ ":/icons/up.png" });
+        m_collapseAllButton->setAutoRaise(true);
         m_collapseAllButton->setToolTip(tr("Collapse all"));
         m_collapseAllButton->setFixedWidth(m_collapseAllButton->sizeHint().width());
 
@@ -150,7 +150,7 @@ namespace qvistools
 
     void GmodExplorer::setupConnections()
     {
-        QObject::connect(m_collapseAllButton, &QPushButton::clicked, this, &GmodExplorer::collapseAll);
+        QObject::connect(m_collapseAllButton, &QToolButton::clicked, this, &GmodExplorer::collapseAll);
 
         QObject::connect(
             m_versionCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, &GmodExplorer::onVersionChanged);

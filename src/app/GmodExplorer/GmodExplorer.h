@@ -12,7 +12,6 @@
 class QComboBox;
 class QEvent;
 class QMouseEvent;
-class QPushButton;
 class QToolButton;
 class QTreeView;
 
@@ -62,7 +61,7 @@ namespace qvistools
 
         GmodTreeModel* m_model;
         QTreeView* m_treeView;
-        QPushButton* m_collapseAllButton;
+        QToolButton* m_collapseAllButton;
         QComboBox* m_versionCombo;
         GmodSearchBar* m_searchBar;
         QToolButton* m_legendButton;

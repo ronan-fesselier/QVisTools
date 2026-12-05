@@ -4,5 +4,6 @@
         <file alias="unlink.png">icons8-delete-link-80.png</file>
         <file alias="ship.png">icons8-ship-96.png</file>
         <file alias="stopwatch.png">icons8-stopwatch-96.png</file>
+        <file alias="up.png">icons8-slide-up-96.png</file>
     </qresource>
 </RCC>
