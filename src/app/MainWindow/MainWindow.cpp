@@ -4,11 +4,9 @@
 #include "app/shared/ErrorsPanel.h"
 #include "app/shared/ErrorSources.h"
 #include "app/DataChannelList/DataChannelListTabWidget.h"
-#include "app/GmodExplorer/GmodExplorer.h"
-#include "app/Id/IdPanel.h"
+#include "app/Id/LocalIdTabWidget.h"
 
 #include <dnv/vista/sdk/core/Gmod.h>
-#include <dnv/vista/sdk/core/GmodPath.h>
 #include <dnv/vista/sdk/Version.h>
 
 #include <QAction>
@@ -28,16 +26,13 @@ namespace qvistools
 {
     MainWindow::MainWindow(const dnv::vista::sdk::Gmod& gmod, QWidget* parent)
         : QMainWindow{ parent },
-          m_idPanel{ new IdPanel{ gmod.version(), this } },
-          m_explorer{ new GmodExplorer{ gmod, this } },
           m_errors{ new ErrorsPanel{ this } },
-          m_dataChannelListTab{ new DataChannelListTabWidget{ m_idPanel, m_errors, this } }
+          m_localIdTab{ new LocalIdTabWidget{ gmod, m_errors, this } },
+          m_dataChannelListTab{ new DataChannelListTabWidget{ m_localIdTab->idPanel(), m_errors, this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
         setupHelpMenu();
-        setupLocalIdConnections();
-        setupErrorRouting();
         setupTabs();
     }
 
@@ -62,7 +57,7 @@ namespace qvistools
             versionLabel->setText(tr("Gmod %1 (%2 nodes)").arg(detail::toQString(version)).arg(nodeCount));
         } };
         updateVersionLabel(gmod);
-        QObject::connect(m_explorer, &GmodExplorer::gmodChanged, this, updateVersionLabel);
+        QObject::connect(m_localIdTab, &LocalIdTabWidget::gmodChanged, this, updateVersionLabel);
     }
 
     void MainWindow::setupFileMenu()
@@ -122,61 +117,10 @@ namespace qvistools
         });
     }
 
-    void MainWindow::setupLocalIdConnections()
-    {
-        QObject::connect(
-            m_explorer,
-            &GmodExplorer::nodeMapped,
-            this,
-            [this](const dnv::vista::sdk::GmodPath& path, GmodExplorer::MapTarget target) {
-                switch (target)
-                {
-                    case GmodExplorer::MapTarget::Primary:
-                        m_idPanel->setPrimaryItem(path);
-                        break;
-                    case GmodExplorer::MapTarget::Secondary:
-                        m_idPanel->setSecondaryItem(path);
-                        break;
-                }
-            });
-
-        QObject::connect(m_explorer, &GmodExplorer::gmodChanged, this, [this](const dnv::vista::sdk::Gmod& g) {
-            m_idPanel->setVisVersion(g.version());
-        });
-
-        QObject::connect(m_idPanel, &IdPanel::primaryItemUnmapRequested, this, [this]() {
-            m_idPanel->setPrimaryItem(std::nullopt);
-        });
-        QObject::connect(m_idPanel, &IdPanel::secondaryItemUnmapRequested, this, [this]() {
-            m_idPanel->setSecondaryItem(std::nullopt);
-        });
-
-        QObject::connect(m_idPanel, &IdPanel::localIdVersionChanged, this, [this](dnv::vista::sdk::VisVersion version) {
-            m_explorer->setVisVersion(version);
-        });
-
-        QObject::connect(m_idPanel, &IdPanel::revealPathRequested, this, [this](const dnv::vista::sdk::GmodPath& path) {
-            m_explorer->revealPath(path);
-        });
-    }
-
-    void MainWindow::setupErrorRouting()
-    {
-        QObject::connect(
-            m_idPanel, &IdPanel::errorsChanged, this, [this](const QString& source, const QStringList& errors) {
-                m_errors->setErrors(source, errors);
-            });
-    }
-
     void MainWindow::setupTabs()
     {
-        auto* hSplitter{ new QSplitter{ Qt::Horizontal } };
-        hSplitter->setChildrenCollapsible(false);
-        hSplitter->addWidget(m_idPanel);
-        hSplitter->addWidget(m_explorer);
-
         auto* tabs{ new QTabWidget{ this } };
-        tabs->addTab(hSplitter, tr("Local/Universal ID"));
+        tabs->addTab(m_localIdTab, tr("Local/Universal ID"));
         tabs->addTab(m_dataChannelListTab, tr("Data Channel List"));
 
         const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
