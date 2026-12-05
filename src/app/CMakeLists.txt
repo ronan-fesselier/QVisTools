@@ -33,6 +33,7 @@ add_executable(${PROJECT_NAME}
     Id/IdPanel.cpp
     Id/LocalIdBuilderWidget.cpp
     Id/LocalIdConversionDialog.cpp
+    Id/LocalIdTabWidget.cpp
     Id/MetadataTagRow.cpp
     Id/ParseIdWidget.cpp
     Id/UniversalIdBuilderWidget.cpp

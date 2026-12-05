@@ -11,8 +11,7 @@ namespace qvistools
 {
     class DataChannelListTabWidget;
     class ErrorsPanel;
-    class GmodExplorer;
-    class IdPanel;
+    class LocalIdTabWidget;
 
     class MainWindow final : public QMainWindow
     {
@@ -25,13 +24,10 @@ namespace qvistools
         void setupStatusBar(const dnv::vista::sdk::Gmod& gmod);
         void setupFileMenu();
         void setupHelpMenu();
-        void setupLocalIdConnections();
-        void setupErrorRouting();
         void setupTabs();
 
-        IdPanel* m_idPanel;
-        GmodExplorer* m_explorer;
         ErrorsPanel* m_errors;
+        LocalIdTabWidget* m_localIdTab;
         DataChannelListTabWidget* m_dataChannelListTab;
     };
 } // namespace qvistools
