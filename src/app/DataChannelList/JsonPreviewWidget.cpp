@@ -26,7 +26,20 @@ namespace qvistools
     {
         m_textEdit->setReadOnly(true);
         m_textEdit->setLineWrapMode(QPlainTextEdit::NoWrap);
-        m_textEdit->setStyleSheet(QStringLiteral("QPlainTextEdit { background-color: #011627; color: #d6deeb; }"));
+        m_textEdit->setStyleSheet(
+            QStringLiteral("QPlainTextEdit { background-color: #011627; color: #d6deeb; }"
+                           "QScrollBar:vertical { background: #011627; width: 14px; margin: 0px; }"
+                           "QScrollBar::handle:vertical { background: #4a5a6a; min-height: 20px; border-radius: 4px; }"
+                           "QScrollBar::handle:vertical:hover { background: #6a7a8a; }"
+                           "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }"
+                           "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }"
+                           "QScrollBar:horizontal { background: #011627; height: 14px; margin: 0px; }"
+                           "QScrollBar::handle:horizontal { background: #4a5a6a; min-width: 20px; border-radius: 4px; }"
+                           "QScrollBar::handle:horizontal:hover { background: #6a7a8a; }"
+                           "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0px; }"
+                           "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: none; }"));
+        m_textEdit->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_textEdit->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
 
         QFont font{ QStringLiteral("Consolas") };
         font.setStyleHint(QFont::Monospace);
