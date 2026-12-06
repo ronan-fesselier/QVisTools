@@ -4,6 +4,32 @@
 
 ### Added
 
+- NIL
+
+### Changed
+
+- NIL
+
+### Deprecated
+
+- NIL
+
+### Removed
+
+- NIL
+
+### Fixed
+
+- NIL
+
+### Security
+
+- NIL
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
 - About dialog with version information
 - Gmod (Generic Product Model) loaded at startup, with its VIS version shown in the status bar
 - Gmod tree explorer, with a VIS version selector to switch between available Gmod versions
@@ -28,27 +54,5 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-#### Dependencies
-
-- DNV Vista SDK
-- Qt6 (Widgets)
-
-### Changed
-
-- NIL
-
-### Deprecated
-
-- NIL
-
-### Removed
-
-- NIL
-
-### Fixed
-
-- NIL
-
-### Security
-
-- NIL
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ronan-fesselier/QVisTools/releases/tag/v0.1.0

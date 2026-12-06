@@ -3,6 +3,7 @@
 [![GitHub](https://img.shields.io/github/license/ronan-fesselier/QVisTools?style=flat-square)](LICENSE)
 [![Build and Test](https://img.shields.io/github/actions/workflow/status/ronan-fesselier/QVisTools/build-and-test.yml?branch=main&label=build%20and%20test&style=flat-square)](https://github.com/ronan-fesselier/QVisTools/actions/workflows/build-and-test.yml)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/ronan-fesselier/QVisTools/codeql.yml?branch=main&label=codeql&style=flat-square)](https://github.com/ronan-fesselier/QVisTools/actions/workflows/codeql.yml)
+[![Release](https://img.shields.io/github/v/release/ronan-fesselier/QVisTools?style=flat-square)](https://github.com/ronan-fesselier/QVisTools/releases/latest)
 
 Qt6 desktop application for exploring DNV VISTA's Generic Product Model (GMOD),
 building Local/Universal IDs (ISO 19848 Annex C, `dnv-v2` naming rule),
@@ -23,6 +24,14 @@ and editing Data Channel Lists (ISO 19848).
   live preview.
 - **JSON Schema validation**: validate the Data Channel List against the
   ISO 19848 Draft 2020-12 schema.
+
+## Download
+
+Pre-built binaries are available on the [Releases](https://github.com/ronan-fesselier/QVisTools/releases/latest) page:
+
+- `QVisTools-*-linux-x86_64.tar.gz`: Requires Qt 6.8 runtime installed on the
+  system (the archive bundles `QVisTools` and the `dnv-vista-sdk` shared library)
+- `QVisTools-*-windows-x86_64.zip`: Windows portable, no Qt install required
 
 ## Architecture
 
