@@ -18,6 +18,13 @@ int main(int argc, char* argv[])
     QApplication::setApplicationVersion(QString::fromUtf8(qvistools::version()));
     QApplication::setWindowIcon(QIcon{ QStringLiteral(":/icons/ship.png") });
 
+    if (QCoreApplication::arguments().contains(QStringLiteral("--version")))
+    {
+        QTextStream{ stdout } << QCoreApplication::applicationName() << ' ' << QCoreApplication::applicationVersion()
+                              << '\n';
+        return 0;
+    }
+
     try
     {
         const auto& vis{ dnv::vista::sdk::VIS::instance() };
