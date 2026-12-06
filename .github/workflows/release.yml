@@ -1,0 +1,154 @@
+name: Release
+
+on:
+  push:
+    tags: [ "v*" ]
+
+permissions:
+  contents: write
+
+env:
+  QT_VERSION: "6.8.*"
+
+jobs:
+  package:
+    name: Package (${{ matrix.os }})
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            artifact: QVisTools-linux-x86_64
+          - os: windows-2022
+            artifact: QVisTools-windows-x86_64
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: ${{ env.QT_VERSION }}
+          cache: true
+
+      - uses: actions/cache@v6
+        with:
+          path: build/_deps
+          key: ${{ runner.os }}-release-${{ hashFiles('cmake/QVisToolsDependencies.cmake') }}
+
+      # Linux
+      - name: Install deps (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y cmake ninja-build g++
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        env:
+          CC: gcc
+          CXX: g++
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DQVIS_TOOLS_BUILD_TESTS=OFF
+          cmake --build build --parallel
+
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          mkdir -p stage/3rd-party-licenses
+          cp build/bin/QVisTools stage/
+          find build -name "libdnv-vista-sdk*.so*" -exec cp -P {} stage/ \;
+
+          # Project license and documents
+          cp LICENSE README.md CHANGELOG.md stage/
+
+          # Third-party licenses
+          QT_LICENSE_FILE="$(find "${QT_ROOT_DIR}" \( -iname "LICENSE.LGPL3*" -o -iname "LGPL-3.0*" \) -print -quit 2>/dev/null)"
+          if [ -n "$QT_LICENSE_FILE" ] && [ -f "$QT_LICENSE_FILE" ]; then
+              cp "$QT_LICENSE_FILE" stage/3rd-party-licenses/QT-LICENSE.LGPL3.txt
+          else
+              echo "Qt LGPL license not bundled with ${QT_ROOT_DIR}, fetching canonical text from gnu.org"
+              curl -sSL "https://www.gnu.org/licenses/lgpl-3.0.txt" -o stage/3rd-party-licenses/QT-LICENSE.LGPL3.txt
+          fi
+          test -f build/_deps/dnv-vista-sdk-src/LICENSE || { echo "DNV SDK LICENSE missing"; exit 1; }
+          cp build/_deps/dnv-vista-sdk-src/LICENSE stage/3rd-party-licenses/DNV-VISTA-SDK-LICENSE.txt
+
+          tar czf "QVisTools-${VERSION}-linux-x86_64.tar.gz" -C stage .
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: ${{ matrix.artifact }}
+          path: QVisTools-*-linux-x86_64.tar.gz
+
+      # Windows
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64 -DQVIS_TOOLS_BUILD_TESTS=OFF
+          cmake --build build --config Release --parallel
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          New-Item -ItemType Directory -Force -Path stage | Out-Null
+          Copy-Item build/bin/Release/QVisTools.exe stage/
+          Get-ChildItem -Recurse -Path build -Filter "dnv-vista-sdk*.dll" |
+              Where-Object { $_.FullName -like "*Release*" } |
+              Copy-Item -Destination stage/
+          windeployqt --release --no-translations --no-network stage/QVisTools.exe
+          Remove-Item -Force -ErrorAction SilentlyContinue `
+              stage/iconengines/qsvgicon.dll, `
+              stage/imageformats/qgif.dll, `
+              stage/imageformats/qico.dll, `
+              stage/imageformats/qjpeg.dll, `
+              stage/imageformats/qsvg.dll, `
+              stage/Qt6Svg.dll, `
+              stage/D3Dcompiler_47.dll, `
+              stage/opengl32sw.dll
+          New-Item -ItemType Directory -Force -Path stage/3rd-party-licenses | Out-Null
+
+          # Project license and documents
+          Copy-Item LICENSE, README.md, CHANGELOG.md stage/
+
+          # Third-party licenses
+          $qtLicenseFile = Get-ChildItem -Recurse -Path "$env:QT_ROOT_DIR" -ErrorAction SilentlyContinue |
+              Where-Object { $_.Name -match '^LICENSE\.LGPL3|^LGPL-3\.0' } |
+              Select-Object -First 1
+          if ($qtLicenseFile) {
+              Copy-Item $qtLicenseFile.FullName stage/3rd-party-licenses/QT-LICENSE.LGPL3.txt
+          } else {
+              Write-Host "Qt LGPL license not bundled, fetching canonical text from gnu.org"
+              Invoke-WebRequest -Uri "https://www.gnu.org/licenses/lgpl-3.0.txt" -OutFile "stage/3rd-party-licenses/QT-LICENSE.LGPL3.txt"
+          }
+          if (-not (Test-Path "build/_deps/dnv-vista-sdk-src/LICENSE")) { throw "DNV SDK LICENSE missing" }
+          Copy-Item "build/_deps/dnv-vista-sdk-src/LICENSE" stage/3rd-party-licenses/DNV-VISTA-SDK-LICENSE.txt
+
+          Compress-Archive -Path stage/* -DestinationPath "QVisTools-$version-windows-x86_64.zip"
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: ${{ matrix.artifact }}
+          path: QVisTools-*-windows-x86_64.zip
+
+  publish:
+    name: Publish
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          generate_release_notes: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
