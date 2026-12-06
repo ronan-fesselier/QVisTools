@@ -15,3 +15,10 @@ configure_file(
     "${QVIS_TOOLS_GENERATED_INCLUDE_DIR}/qvistools/Version.h"
     @ONLY
 )
+if(WIN32)
+    configure_file(
+        "${PROJECT_SOURCE_DIR}/cmake/QVisTools.rc.in"
+        "${CMAKE_CURRENT_BINARY_DIR}/QVisTools.rc"
+        @ONLY
+    )
+endif()

@@ -49,6 +49,10 @@ add_executable(${PROJECT_NAME}
     shared/GmodChipRenderer.cpp
 )
 
+if(WIN32)
+    target_sources(${PROJECT_NAME} PRIVATE "${CMAKE_BINARY_DIR}/QVisTools.rc")
+endif()
+
 target_include_directories(${PROJECT_NAME}
     PRIVATE
         ${QVIS_TOOLS_SOURCE_DIR}
