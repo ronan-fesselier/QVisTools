@@ -8,6 +8,8 @@
 #include <QLabel>
 #include <QLineEdit>
 
+#include <algorithm>
+
 namespace qvistools
 {
     namespace
@@ -27,7 +29,8 @@ namespace qvistools
           m_name{ name },
           m_prefixLabel{ makePrefixLabel(name, this) },
           m_valueCombo{ nullptr },
-          m_valueEdit{ nullptr }
+          m_valueEdit{ nullptr },
+          m_standardValues{ standardValues }
     {
         auto* layout{ new QHBoxLayout{ this } };
         layout->setContentsMargins(0, 0, 0, 0);
@@ -65,6 +68,7 @@ namespace qvistools
         layout->addWidget(m_valueCombo, 1);
 
         QObject::connect(m_valueCombo, &QComboBox::currentTextChanged, this, [this](const QString& text) {
+            updateCustomValueStyle(text);
             emit valueChanged(m_name, text);
         });
     }
@@ -79,6 +83,7 @@ namespace qvistools
         if (m_valueCombo != nullptr)
         {
             m_valueCombo->setCurrentText(value);
+            updateCustomValueStyle(value);
         }
         else
         {
@@ -101,5 +106,27 @@ namespace qvistools
     void MetadataTagRow::setPrefixLabelFixedWidth(int width)
     {
         m_prefixLabel->setFixedWidth(width);
+    }
+
+    void MetadataTagRow::updateCustomValueStyle(const QString& value)
+    {
+        if (m_valueCombo == nullptr)
+        {
+            return;
+        }
+
+        const auto isCustom{ !value.isEmpty() && std::none_of(
+                                                     m_standardValues.begin(),
+                                                     m_standardValues.end(),
+                                                     [&value](const std::string& standardValue) {
+                                                         return detail::toQString(standardValue) == value;
+                                                     }) };
+
+        m_valueCombo->lineEdit()->setStyleSheet(
+            isCustom ? QStringLiteral("QLineEdit { color: #b57edc; font-style: italic; }") : QString{});
+        m_valueCombo->setToolTip(
+            isCustom ? tr("Custom value: not part of the %1 standard codebook")
+                           .arg(detail::toQString(dnv::vista::sdk::CodebookNames::toPrefix(m_name)))
+                     : QString{});
     }
 } // namespace qvistools

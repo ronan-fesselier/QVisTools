@@ -31,10 +31,13 @@ namespace qvistools
         void setPrefixLabelFixedWidth(int width);
 
     private:
+        void updateCustomValueStyle(const QString& value);
+
         dnv::vista::sdk::CodebookName m_name;
         QLabel* m_prefixLabel;
         QComboBox* m_valueCombo;
         QLineEdit* m_valueEdit;
+        std::vector<std::string> m_standardValues;
 
     signals:
         void valueChanged(dnv::vista::sdk::CodebookName name, const QString& value);

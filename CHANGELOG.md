@@ -4,7 +4,7 @@
 
 ### Added
 
-- NIL
+- Highlight custom metadata tag values that aren't in the standard codebook
 
 ### Changed
 
