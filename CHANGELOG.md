@@ -5,6 +5,7 @@
 ### Added
 
 - Highlight custom metadata tag values that aren't in the standard codebook
+- Highlight custom metadata tags in the built Local ID and Universal ID text
 
 ### Changed
 

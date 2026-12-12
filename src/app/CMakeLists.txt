@@ -8,6 +8,8 @@ add_executable(${PROJECT_NAME}
 
     main.cpp
 
+    detail/LocalIdHighlighting.cpp
+
     DataChannelList/DataChannelFormWidget.cpp
     DataChannelList/DataChannelListTableWidget.cpp
     DataChannelList/DataChannelListTabWidget.cpp

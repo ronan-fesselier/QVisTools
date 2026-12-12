@@ -1,5 +1,6 @@
 #include "UniversalIdBuilderWidget.h"
 
+#include "app/detail/LocalIdHighlighting.h"
 #include "app/detail/QStringUtils.h"
 #include "IdLayoutConstants.h"
 
@@ -23,7 +24,7 @@ namespace qvistools
           m_version{ version },
           m_imoEdit{ new QLineEdit{ this } },
           m_verboseCheckBox{ new QCheckBox{ tr("Verbose"), this } },
-          m_universalIdValue{ new QLineEdit{ this } },
+          m_universalIdValue{ new QLabel{ this } },
           m_copyButton{ new QPushButton{ tr("Copy"), this } }
     {
         setupLayout();
@@ -58,7 +59,8 @@ namespace qvistools
         m_imoEdit->setPlaceholderText(tr("IMO number"));
         m_imoEdit->setMaximumWidth(120);
 
-        m_universalIdValue->setReadOnly(true);
+        m_universalIdValue->setTextFormat(Qt::RichText);
+        m_universalIdValue->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
         auto* imoLabel{ new QLabel{ tr("IMO"), this } };
         imoLabel->setFixedWidth(ID_LABEL_WIDTH);
@@ -123,7 +125,7 @@ namespace qvistools
         }
 
         m_universalIdText = detail::toQString(*result.universalId);
-        m_universalIdValue->setText(m_universalIdText);
+        m_universalIdValue->setText(detail::highlightCustomMetadataTags(m_universalIdText));
         m_copyButton->setEnabled(true);
 
         emit errorsChanged({});

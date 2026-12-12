@@ -17,7 +17,6 @@
 
 class QCheckBox;
 class QLabel;
-class QLineEdit;
 class QPushButton;
 
 namespace qvistools
@@ -66,7 +65,7 @@ namespace qvistools
         int m_metadataColumn{ 0 };
 
         QCheckBox* m_verboseCheckBox;
-        QLineEdit* m_localIdValue;
+        QLabel* m_localIdValue;
         QPushButton* m_copyButton;
         QPushButton* m_convertButton;
         QString m_localIdText;

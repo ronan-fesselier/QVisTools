@@ -1,5 +1,6 @@
 #include "LocalIdBuilderWidget.h"
 
+#include "app/detail/LocalIdHighlighting.h"
 #include "app/detail/QStringUtils.h"
 #include "GmodPathItemSlot.h"
 #include "IdLayoutConstants.h"
@@ -27,6 +28,7 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
+#include <array>
 #include <exception>
 #include <string>
 #include <string_view>
@@ -114,7 +116,7 @@ namespace qvistools
           m_secondaryItemSlot{ new GmodPathItemSlot{ tr("Secondary"), this } },
           m_metadataRows{},
           m_verboseCheckBox{ new QCheckBox{ tr("Verbose"), this } },
-          m_localIdValue{ new QLineEdit{ this } },
+          m_localIdValue{ new QLabel{ this } },
           m_copyButton{ new QPushButton{ tr("Copy"), this } },
           m_convertButton{ new QPushButton{ tr("Convert..."), this } }
     {
@@ -217,7 +219,8 @@ namespace qvistools
 
         const auto resultRow{ static_cast<int>(viscore::codebooks::DISPLAYED_CODEBOOKS.size()) };
 
-        m_localIdValue->setReadOnly(true);
+        m_localIdValue->setTextFormat(Qt::RichText);
+        m_localIdValue->setTextInteractionFlags(Qt::TextSelectableByMouse);
 
         auto* localIdLabel{ new QLabel{ tr("Local ID"), this } };
         localIdLabel->setFixedWidth(ID_LABEL_WIDTH);
@@ -383,7 +386,7 @@ namespace qvistools
             return;
         }
 
-        m_localIdValue->setText(m_localIdText);
+        m_localIdValue->setText(detail::highlightCustomMetadataTags(m_localIdText));
         m_copyButton->setEnabled(true);
         m_convertButton->setEnabled(m_version != dnv::vista::sdk::VIS::instance().latest());
         m_currentBuilder = builderResult.builder;

@@ -9,6 +9,7 @@
 #include <optional>
 
 class QCheckBox;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 
@@ -36,7 +37,7 @@ namespace qvistools
 
         QLineEdit* m_imoEdit;
         QCheckBox* m_verboseCheckBox;
-        QLineEdit* m_universalIdValue;
+        QLabel* m_universalIdValue;
         QPushButton* m_copyButton;
         QString m_universalIdText;
 

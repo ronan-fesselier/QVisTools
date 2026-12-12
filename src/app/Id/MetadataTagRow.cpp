@@ -68,7 +68,7 @@ namespace qvistools
         layout->addWidget(m_valueCombo, 1);
 
         QObject::connect(m_valueCombo, &QComboBox::currentTextChanged, this, [this](const QString& text) {
-            updateCustomValueStyle(text);
+            updateCustomValueStyle();
             emit valueChanged(m_name, text);
         });
     }
@@ -78,12 +78,27 @@ namespace qvistools
         return m_valueCombo != nullptr ? m_valueCombo->currentText() : m_valueEdit->text();
     }
 
+    bool MetadataTagRow::isCustomValue() const
+    {
+        if (m_valueCombo == nullptr)
+        {
+            return false;
+        }
+
+        const auto text{ m_valueCombo->currentText() };
+        return !text.isEmpty() &&
+               std::none_of(
+                   m_standardValues.begin(), m_standardValues.end(), [&text](const std::string& standardValue) {
+                       return detail::toQString(standardValue) == text;
+                   });
+    }
+
     void MetadataTagRow::setValue(const QString& value)
     {
         if (m_valueCombo != nullptr)
         {
             m_valueCombo->setCurrentText(value);
-            updateCustomValueStyle(value);
+            updateCustomValueStyle();
         }
         else
         {
@@ -108,19 +123,14 @@ namespace qvistools
         m_prefixLabel->setFixedWidth(width);
     }
 
-    void MetadataTagRow::updateCustomValueStyle(const QString& value)
+    void MetadataTagRow::updateCustomValueStyle()
     {
         if (m_valueCombo == nullptr)
         {
             return;
         }
 
-        const auto isCustom{ !value.isEmpty() && std::none_of(
-                                                     m_standardValues.begin(),
-                                                     m_standardValues.end(),
-                                                     [&value](const std::string& standardValue) {
-                                                         return detail::toQString(standardValue) == value;
-                                                     }) };
+        const auto isCustom{ isCustomValue() };
 
         m_valueCombo->lineEdit()->setStyleSheet(
             isCustom ? QStringLiteral("QLineEdit { color: #b57edc; font-style: italic; }") : QString{});

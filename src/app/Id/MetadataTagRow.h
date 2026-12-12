@@ -25,13 +25,14 @@ namespace qvistools
 
         [[nodiscard]] dnv::vista::sdk::CodebookName codebookName() const noexcept { return m_name; }
         [[nodiscard]] QString value() const;
+        [[nodiscard]] bool isCustomValue() const;
 
         void setValue(const QString& value);
         void setValueFieldMinimumWidth(int width);
         void setPrefixLabelFixedWidth(int width);
 
     private:
-        void updateCustomValueStyle(const QString& value);
+        void updateCustomValueStyle();
 
         dnv::vista::sdk::CodebookName m_name;
         QLabel* m_prefixLabel;
