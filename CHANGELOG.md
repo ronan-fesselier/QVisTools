@@ -4,9 +4,7 @@
 
 ### Added
 
-- Highlight custom metadata tag values that aren't in the standard codebook
-- Highlight custom metadata tags in the built Local ID and Universal ID text
-- Flag a Data Channel's Local ID field when it contains custom metadata tags
+- NIL
 
 ### Changed
 
@@ -22,11 +20,21 @@
 
 ### Fixed
 
-- Use a fixed, high-contrast selection color for Gmod tree chips instead of the system highlight color
+- NIL
 
 ### Security
 
 - NIL
+
+## [0.2.0] - 2026-12-12
+
+### Added
+
+- Highlight custom metadata tags (values outside the standard codebook) in metadata tag rows, the built Local/Universal ID text, and a Data Channel's Local ID field
+
+### Fixed
+
+- Use a fixed, high-contrast selection color for Gmod tree chips instead of the system highlight color
 
 ## [0.1.0] - 2026-12-06
 
@@ -56,5 +64,6 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ronan-fesselier/QVisTools/releases/tag/v0.1.0

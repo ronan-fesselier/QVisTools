@@ -9,7 +9,7 @@
 cmake_minimum_required(VERSION 3.25)
 
 project(QVisTools
-    VERSION 0.1.0
+    VERSION 0.2.0
     DESCRIPTION "Qt desktop toolkit for implementing ISO 19848 and DNV's Vessel Information Structure (VIS)"
     HOMEPAGE_URL "https://github.com/ronan-fesselier/QVisTools"
     LANGUAGES CXX

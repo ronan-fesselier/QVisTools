@@ -17,6 +17,7 @@ find_package(dnv-vista-sdk 0.3.3...<0.4)
 if(dnv-vista-sdk_FOUND)
     message(STATUS "Found dnv-vista-sdk: ${dnv-vista-sdk_DIR}")
 else()
+    set(FETCHCONTENT_UPDATES_DISCONNECTED ON)
     set(FETCHCONTENT_QUIET OFF)
 
     include(FetchContent)
