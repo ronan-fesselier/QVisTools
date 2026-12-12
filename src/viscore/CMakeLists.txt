@@ -9,6 +9,7 @@ add_library(viscore STATIC
     gmod/GmodNodeResolution.cpp
     gmod/GmodPathLocation.cpp
     gmod/NodeCategory.cpp
+    gmod/PmodNode.cpp
     gmod/SearchIndex.cpp
 
     id/LocalId.cpp
