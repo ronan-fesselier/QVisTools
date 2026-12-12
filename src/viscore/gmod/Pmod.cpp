@@ -2,6 +2,7 @@
 
 #include <dnv/vista/sdk/core/GmodNode.h>
 #include <dnv/vista/sdk/core/GmodPath.h>
+#include <dnv/vista/sdk/core/LocalId.h>
 
 #include <algorithm>
 #include <unordered_map>
@@ -11,6 +12,7 @@ namespace viscore::gmod
 {
     using dnv::vista::sdk::GmodNode;
     using dnv::vista::sdk::GmodPath;
+    using dnv::vista::sdk::LocalId;
 
     Pmod::Pmod(
         dnv::vista::sdk::VisVersion visVersion,
@@ -119,5 +121,30 @@ namespace viscore::gmod
             Pmod{ visVersion, std::move(nodes), dnv::vista::sdk::PerfectHashMap<PmodNode*>{ std::move(nodeMapItems) } },
             dnv::vista::sdk::ParsingErrors{ {} }
         };
+    }
+
+    PmodBuildResult Pmod::createFromLocalIds(
+        dnv::vista::sdk::VisVersion visVersion, const std::vector<LocalId>& localIds)
+    {
+        if (localIds.empty())
+        {
+            return { std::nullopt,
+                     dnv::vista::sdk::ParsingErrors{
+                         { { std::string{ PmodBuildErrorType::EMPTY_INPUT }, "No LocalIds were provided" } } } };
+        }
+
+        std::vector<GmodPath> paths;
+        paths.reserve(localIds.size() * 2);
+
+        for (const auto& localId : localIds)
+        {
+            paths.push_back(localId.primaryItem());
+            if (localId.secondaryItem().has_value())
+            {
+                paths.push_back(*localId.secondaryItem());
+            }
+        }
+
+        return createFromPaths(visVersion, paths);
     }
 } // namespace viscore::gmod

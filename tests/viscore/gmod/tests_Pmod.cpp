@@ -1,6 +1,10 @@
 #include <viscore/gmod/Pmod.h>
 
+#include <viscore/id/LocalId.h>
+
 #include <dnv/vista/sdk/core/GmodPath.h>
+#include <dnv/vista/sdk/core/LocalId.h>
+#include <dnv/vista/sdk/core/LocalIdBuilder.h>
 #include <dnv/vista/sdk/core/VIS.h>
 
 #include <doctest/doctest.h>
@@ -118,5 +122,44 @@ TEST_SUITE("Pmod")
         const auto nodes{ result.pmod->nodesByCode("VE") };
         REQUIRE(nodes.size() == 1);
         CHECK(nodes.front() == &result.pmod->rootNode());
+    }
+
+    TEST_CASE("createFromLocalIds fails with EMPTY_INPUT when given no LocalIds")
+    {
+        const auto result{ viscore::gmod::Pmod::createFromLocalIds(dnv::vista::sdk::VisVersion::v3_11a, {}) };
+
+        CHECK_FALSE(result.pmod.has_value());
+        REQUIRE(result.errors.hasErrors());
+        CHECK(result.errors.hasErrorType(viscore::gmod::PmodBuildErrorType::EMPTY_INPUT));
+    }
+
+    TEST_CASE("createFromLocalIds builds a Pmod from a LocalId's primary item")
+    {
+        const auto& vis{ dnv::vista::sdk::VIS::instance() };
+        const auto& gmod{ vis.gmod(dnv::vista::sdk::VisVersion::v3_11a) };
+        const auto& locations{ vis.locations(dnv::vista::sdk::VisVersion::v3_11a) };
+
+        const auto primaryItem{ dnv::vista::sdk::GmodPath::fromShortPath("411.1/C101.31-2", gmod, locations) };
+        REQUIRE(primaryItem.has_value());
+
+        const auto builderResult{ viscore::id::buildLocalIdBuilder(
+            dnv::vista::sdk::VisVersion::v3_11a,
+            primaryItem,
+            std::nullopt,
+            { { dnv::vista::sdk::CodebookName::Quantity, "temperature" } },
+            false) };
+        REQUIRE(builderResult.builder.has_value());
+
+        const auto localId{ builderResult.builder->build() };
+
+        const auto result{ viscore::gmod::Pmod::createFromLocalIds(dnv::vista::sdk::VisVersion::v3_11a, { localId }) };
+
+        REQUIRE(result.pmod.has_value());
+        CHECK_FALSE(result.errors.hasErrors());
+
+        const auto& pmod{ *result.pmod };
+        const auto* leaf{ pmod.nodeByPath(localId.primaryItem()) };
+        REQUIRE(leaf != nullptr);
+        CHECK(leaf->node().code() == localId.primaryItem().node().code());
     }
 }

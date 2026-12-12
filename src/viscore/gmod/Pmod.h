@@ -17,6 +17,7 @@
 namespace dnv::vista::sdk
 {
     class GmodPath;
+    class LocalId;
 } // namespace dnv::vista::sdk
 
 namespace viscore::gmod
@@ -47,6 +48,9 @@ namespace viscore::gmod
 
         [[nodiscard]] static PmodBuildResult createFromPaths(
             dnv::vista::sdk::VisVersion visVersion, const std::vector<dnv::vista::sdk::GmodPath>& paths);
+
+        [[nodiscard]] static PmodBuildResult createFromLocalIds(
+            dnv::vista::sdk::VisVersion visVersion, const std::vector<dnv::vista::sdk::LocalId>& localIds);
 
     private:
         Pmod(
