@@ -6,6 +6,7 @@
 
 - Highlight custom metadata tag values that aren't in the standard codebook
 - Highlight custom metadata tags in the built Local ID and Universal ID text
+- Flag a Data Channel's Local ID field when it contains custom metadata tags
 
 ### Changed
 

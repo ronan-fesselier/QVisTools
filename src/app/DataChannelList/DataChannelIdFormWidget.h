@@ -35,6 +35,7 @@ namespace qvistools
         void setupLayout();
         void setupConnections();
         void rebuildDataChannelId();
+        void updateLocalIdCustomIndicator();
 
         QGroupBox* setupNameObjectGroup();
 

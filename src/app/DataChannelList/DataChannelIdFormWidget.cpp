@@ -1,5 +1,6 @@
 #include "DataChannelIdFormWidget.h"
 
+#include "app/detail/LocalIdHighlighting.h"
 #include "app/detail/QStringUtils.h"
 #include "app/detail/QWidgetUtils.h"
 #include "app/shared/CustomFieldsEditor.h"
@@ -49,6 +50,7 @@ namespace qvistools
     {
         m_localIdEdit->setText(localIdText);
         m_localIdText = localIdText.isEmpty() ? std::nullopt : std::make_optional(localIdText.toStdString());
+        updateLocalIdCustomIndicator();
         rebuildDataChannelId();
     }
 
@@ -56,6 +58,7 @@ namespace qvistools
         const dnv::vista::sdk::transport::datachannel::DataChannelId& dataChannelId)
     {
         m_localIdEdit->setText(detail::toQString(dataChannelId.localId().toString()));
+        updateLocalIdCustomIndicator();
         m_generateShortIdButton->setEnabled(true);
 
         m_shortIdEdit->setText(
@@ -81,6 +84,7 @@ namespace qvistools
     void DataChannelIdFormWidget::clear()
     {
         m_localIdEdit->clear();
+        updateLocalIdCustomIndicator();
         m_generateShortIdButton->setEnabled(false);
         m_shortIdEdit->clear();
         m_nameObjectBox->setChecked(false);
@@ -118,30 +122,11 @@ namespace qvistools
         layout->addWidget(setupNameObjectGroup());
     }
 
-    QGroupBox* DataChannelIdFormWidget::setupNameObjectGroup()
-    {
-        m_nameObjectBox->setCheckable(true);
-        m_nameObjectBox->setChecked(false);
-        m_nameObjectBox->setToolTip(tr("NameObject (ISO 19848 Table 15, Table 22)"));
-
-        m_namingRuleEdit->setPlaceholderText(tr("dnv-v2"));
-        m_namingRuleEdit->setToolTip(tr("NamingRule (ISO 19848 Table 22)"));
-        setFixedWidthToContent(m_namingRuleEdit, QStringLiteral("dnv-v2.0.0"));
-
-        auto* form{ new QFormLayout };
-        form->addRow(tr("NamingRule"), m_namingRuleEdit);
-
-        auto* layout{ new QVBoxLayout{ m_nameObjectBox } };
-        layout->addLayout(form);
-        layout->addWidget(m_customNameObjectsEditor);
-
-        return m_nameObjectBox;
-    }
-
     void DataChannelIdFormWidget::setupConnections()
     {
         QObject::connect(m_localIdEdit, &QLineEdit::textChanged, this, [this](const QString& text) {
             m_localIdText = text.isEmpty() ? std::nullopt : std::make_optional(text.toStdString());
+            updateLocalIdCustomIndicator();
             m_generateShortIdButton->setEnabled(!text.isEmpty());
             rebuildDataChannelId();
         });
@@ -203,5 +188,35 @@ namespace qvistools
         }
         lines << m_customNameObjectsErrors;
         emit errorsChanged(lines);
+    }
+
+    void DataChannelIdFormWidget::updateLocalIdCustomIndicator()
+    {
+        const auto isCustom{ detail::containsCustomMetadataTags(m_localIdEdit->text()) };
+
+        m_localIdEdit->setStyleSheet(isCustom ? QStringLiteral("QLineEdit { border: 1px solid #b57edc; }") : QString{});
+        m_localIdEdit->setToolTip(
+            isCustom ? tr("LocalID (ISO 19848 Table 15)\n\nThis Local ID contains one or more custom metadata tags")
+                     : tr("LocalID (ISO 19848 Table 15)"));
+    }
+
+    QGroupBox* DataChannelIdFormWidget::setupNameObjectGroup()
+    {
+        m_nameObjectBox->setCheckable(true);
+        m_nameObjectBox->setChecked(false);
+        m_nameObjectBox->setToolTip(tr("NameObject (ISO 19848 Table 15, Table 22)"));
+
+        m_namingRuleEdit->setPlaceholderText(tr("dnv-v2"));
+        m_namingRuleEdit->setToolTip(tr("NamingRule (ISO 19848 Table 22)"));
+        setFixedWidthToContent(m_namingRuleEdit, QStringLiteral("dnv-v2.0.0"));
+
+        auto* form{ new QFormLayout };
+        form->addRow(tr("NamingRule"), m_namingRuleEdit);
+
+        auto* layout{ new QVBoxLayout{ m_nameObjectBox } };
+        layout->addLayout(form);
+        layout->addWidget(m_customNameObjectsEditor);
+
+        return m_nameObjectBox;
     }
 } // namespace qvistools

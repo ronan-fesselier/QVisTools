@@ -4,15 +4,22 @@
 
 namespace qvistools::detail
 {
+    namespace
+    {
+        const QRegularExpression& customMetadataTagPattern()
+        {
+            static const QRegularExpression PATTERN{ QStringLiteral(
+                R"((funct\.svc|maint\.cat|act\.type|qty|cnt|calc|state|cmd|type|pos)~([^/]+))") };
+            return PATTERN;
+        }
+    } // namespace
+
     QString highlightCustomMetadataTags(const QString& idText)
     {
-        static const QRegularExpression PATTERN{ QStringLiteral(
-            R"((funct\.svc|maint\.cat|act\.type|qty|cnt|calc|state|cmd|type|pos)~([^/]+))") };
-
         QString html{ idText.toHtmlEscaped() };
         QString result;
         qsizetype lastEnd{ 0 };
-        auto it{ PATTERN.globalMatch(html) };
+        auto it{ customMetadataTagPattern().globalMatch(html) };
         while (it.hasNext())
         {
             const auto match{ it.next() };
@@ -24,5 +31,10 @@ namespace qvistools::detail
         result += html.sliced(lastEnd);
 
         return result;
+    }
+
+    bool containsCustomMetadataTags(const QString& idText)
+    {
+        return customMetadataTagPattern().match(idText).hasMatch();
     }
 } // namespace qvistools::detail
