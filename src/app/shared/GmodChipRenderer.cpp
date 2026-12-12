@@ -170,13 +170,23 @@ namespace qvistools
         QStyleOptionViewItem opt{ initializedOption };
         opt.text.clear();
 
-        if (opt.state & QStyle::State_Selected)
+        static const QColor selectionColor{ "#2d6ca2" };
+        const bool selected{ (opt.state & QStyle::State_Selected) != 0 };
+        if (selected)
         {
-            opt.palette.setColor(QPalette::HighlightedText, readableTextColor(opt.palette.color(QPalette::Highlight)));
+            opt.palette.setColor(QPalette::Highlight, selectionColor);
+            opt.palette.setColor(QPalette::HighlightedText, readableTextColor(selectionColor));
+            painter->fillRect(opt.rect, selectionColor);
+            opt.state &= ~QStyle::State_Selected;
         }
 
         QStyle* style{ opt.widget != nullptr ? opt.widget->style() : QApplication::style() };
         style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+
+        if (selected)
+        {
+            opt.state |= QStyle::State_Selected;
+        }
 
         QPoint cursor{ opt.rect.topLeft() };
         cursor.setY(cursor.y() + (opt.rect.height() - CHIP_HEIGHT) / 2);

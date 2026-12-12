@@ -22,7 +22,7 @@
 
 ### Fixed
 
-- NIL
+- Use a fixed, high-contrast selection color for Gmod tree chips instead of the system highlight color
 
 ### Security
 
