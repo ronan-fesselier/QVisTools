@@ -42,6 +42,9 @@ add_executable(${PROJECT_NAME}
 
     json/JsonSchemaValidator.cpp
 
+    PmodExplorer/PmodTreeItemDelegate.cpp
+    PmodExplorer/PmodTreeModel.cpp
+
     MainWindow/MainWindow.cpp
 
     shared/serialization/QJsonSerializableDocument.cpp

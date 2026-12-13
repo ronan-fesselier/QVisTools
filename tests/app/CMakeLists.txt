@@ -9,8 +9,10 @@ add_doctest_executable(app-tests
         ${APP_TESTS_SOURCES}
         "${QVIS_TOOLS_SOURCE_DIR}/app/json/JsonSchemaValidator.cpp"
         "${QVIS_TOOLS_SOURCE_DIR}/app/shared/serialization/QJsonSerializableDocument.cpp"
+        "${QVIS_TOOLS_SOURCE_DIR}/app/PmodExplorer/PmodTreeModel.cpp"
     LIBRARIES
         Qt6::Core
+        viscore
         dnv::vista::sdk
         qvistools::warnings
 )
