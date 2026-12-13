@@ -7,12 +7,44 @@
 #include <viscore/gmod/NodeCategory.h>
 #include <viscore/gmod/PmodNode.h>
 
+#include <dnv/vista/sdk/core/CodebookName.h>
 #include <dnv/vista/sdk/core/GmodNode.h>
+#include <dnv/vista/sdk/core/MetadataTag.h>
 
 #include <string_view>
 
 namespace qvistools
 {
+    namespace
+    {
+        constexpr auto TAG_CHIP_CATEGORY{ viscore::gmod::NodeCategory::Other };
+
+        QColor tagChipColor(dnv::vista::sdk::CodebookName name)
+        {
+            switch (name)
+            {
+                case dnv::vista::sdk::CodebookName::Quantity:
+                    return QColor{ "#3987e5" };
+                case dnv::vista::sdk::CodebookName::Content:
+                    return QColor{ "#199e70" };
+                case dnv::vista::sdk::CodebookName::Calculation:
+                    return QColor{ "#d95926" };
+                case dnv::vista::sdk::CodebookName::State:
+                    return QColor{ "#830078" };
+                case dnv::vista::sdk::CodebookName::Command:
+                    return QColor{ "#9085e9" };
+                case dnv::vista::sdk::CodebookName::Type:
+                    return QColor{ "#df9308" };
+                case dnv::vista::sdk::CodebookName::Position:
+                    return QColor{ "#d55181" };
+                case dnv::vista::sdk::CodebookName::Detail:
+                    return QColor{ "#e66767" };
+                default:
+                    return QColor{ "#5a5a5a" };
+            }
+        }
+    } // namespace
+
     PmodTreeItemDelegate::PmodTreeItemDelegate(QObject* parent)
         : ChipTreeItemDelegate{ parent }
     {}
@@ -39,6 +71,15 @@ namespace qvistools
 
     std::vector<ChipSegment> PmodTreeItemDelegate::buildSegments(const QModelIndex& index) const
     {
+        const auto tagVariant{ index.data(PmodTreeModel::PmodTagRole) };
+        if (tagVariant.isValid())
+        {
+            const auto* tag{ tagVariant.value<const dnv::vista::sdk::MetadataTag*>() };
+            const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tag->name()) };
+            const auto text{ detail::toQString(prefix) + QStringLiteral("-") + detail::toQString(tag->value()) };
+            return { ChipSegment{ text, tagChipColor(tag->name()), TAG_CHIP_CATEGORY } };
+        }
+
         const auto* model{ qobject_cast<const PmodTreeModel*>(index.model()) };
         if (model == nullptr)
         {
