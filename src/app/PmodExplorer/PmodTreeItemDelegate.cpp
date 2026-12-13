@@ -71,13 +71,19 @@ namespace qvistools
 
     std::vector<ChipSegment> PmodTreeItemDelegate::buildSegments(const QModelIndex& index) const
     {
-        const auto tagVariant{ index.data(PmodTreeModel::PmodTagRole) };
-        if (tagVariant.isValid())
+        const auto tagGroupVariant{ index.data(PmodTreeModel::PmodTagRole) };
+        if (tagGroupVariant.isValid())
         {
-            const auto* tag{ tagVariant.value<const dnv::vista::sdk::MetadataTag*>() };
-            const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tag->name()) };
-            const auto text{ detail::toQString(prefix) + QStringLiteral("-") + detail::toQString(tag->value()) };
-            return { ChipSegment{ text, tagChipColor(tag->name()), TAG_CHIP_CATEGORY } };
+            const auto* tags{ tagGroupVariant.value<const std::vector<dnv::vista::sdk::MetadataTag>*>() };
+            std::vector<ChipSegment> segments;
+            segments.reserve(tags->size());
+            for (const auto& tag : *tags)
+            {
+                const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tag.name()) };
+                const auto text{ detail::toQString(prefix) + QStringLiteral("-") + detail::toQString(tag.value()) };
+                segments.push_back({ text, tagChipColor(tag.name()), TAG_CHIP_CATEGORY });
+            }
+            return segments;
         }
 
         const auto* model{ qobject_cast<const PmodTreeModel*>(index.model()) };

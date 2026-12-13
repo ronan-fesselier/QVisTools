@@ -8,6 +8,7 @@
 - Toolbar in the Pmod tab with Collapse All, Expand All, and a Legend button describing the node categories actually visible in the current Pmod tree
 - Display each Data Channel's ISO 19848 metadata tags (qty, cnt, calc, state, cmd, type, pos, detail) as child rows under their primary item node in the Pmod tab
 - Color-code metadata tag chips in the Pmod tab by their ISO 19848 tag category
+- Group a Data Channel's metadata tags onto a single row in the Pmod tab instead of one row per tag
 
 ### Changed
 
