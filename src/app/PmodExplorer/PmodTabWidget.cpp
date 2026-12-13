@@ -9,6 +9,7 @@
 #include <viscore/gmod/Pmod.h>
 
 #include <dnv/vista/sdk/core/LocalId.h>
+#include <dnv/vista/sdk/core/MetadataTag.h>
 
 #include <QApplication>
 #include <QHBoxLayout>
@@ -21,6 +22,7 @@
 #include <QVBoxLayout>
 
 #include <set>
+#include <unordered_map>
 
 namespace qvistools
 {
@@ -195,6 +197,21 @@ namespace qvistools
             return;
         }
 
-        m_model->setPmod(std::move(result.pmod));
+        std::unordered_map<const viscore::gmod::PmodNode*, std::vector<dnv::vista::sdk::MetadataTag>> tagsByNode;
+        for (const auto& localId : localIds)
+        {
+            const auto* node{ result.pmod->nodeByPath(localId.primaryItem()) };
+            if (node == nullptr)
+            {
+                continue;
+            }
+            auto& tags{ tagsByNode[node] };
+            for (const auto& tag : localId.metadataTags())
+            {
+                tags.push_back(tag);
+            }
+        }
+
+        m_model->setPmod(std::move(result.pmod), std::move(tagsByNode));
     }
 } // namespace qvistools

@@ -14,12 +14,18 @@ namespace qvistools
         : QAbstractItemModel{ parent }
     {}
 
-    void PmodTreeModel::setPmod(std::optional<viscore::gmod::Pmod> pmod)
+    void PmodTreeModel::setPmod(
+        std::optional<viscore::gmod::Pmod> pmod,
+        std::unordered_map<const viscore::gmod::PmodNode*, std::vector<dnv::vista::sdk::MetadataTag>> tagsByNode)
     {
         beginResetModel();
         m_pmod = std::move(pmod);
+        m_tagsByNode = std::move(tagsByNode);
         m_sortedChildrenCache.clear();
         m_chainCache.clear();
+        m_items.clear();
+        m_nodeItemCache.clear();
+        m_tagItemCache.clear();
         endResetModel();
     }
 
@@ -36,18 +42,36 @@ namespace qvistools
             {
                 return {};
             }
-            return createIndex(row, column, const_cast<viscore::gmod::PmodNode*>(&m_pmod->rootNode()));
+            return createIndex(row, column, itemForNode(m_pmod->rootNode()));
         }
 
-        const auto* chainStart{ static_cast<viscore::gmod::PmodNode*>(parent.internalPointer()) };
-        const auto* effective{ fusedChain(*chainStart).back() };
-        const auto& children{ cachedSortedChildren(*effective) };
-        if (row < 0 || static_cast<std::size_t>(row) >= children.size())
+        const auto* parentItem{ static_cast<Item*>(parent.internalPointer()) };
+        if (parentItem->kind == Item::Kind::Tag)
         {
             return {};
         }
 
-        return createIndex(row, column, children[static_cast<std::size_t>(row)]);
+        const auto* effective{ fusedChain(*parentItem->node).back() };
+        const auto& children{ cachedSortedChildren(*effective) };
+        if (row < 0)
+        {
+            return {};
+        }
+        const auto uRow{ static_cast<std::size_t>(row) };
+
+        if (uRow < children.size())
+        {
+            return createIndex(row, column, itemForNode(*children[uRow]));
+        }
+
+        const auto* tags{ tagsFor(*effective) };
+        const auto tagIndex{ uRow - children.size() };
+        if (tags == nullptr || tagIndex >= tags->size())
+        {
+            return {};
+        }
+
+        return createIndex(row, column, itemForTag(*effective, tagIndex));
     }
 
     QModelIndex PmodTreeModel::parent(const QModelIndex& index) const
@@ -57,8 +81,30 @@ namespace qvistools
             return {};
         }
 
-        const auto* node{ static_cast<viscore::gmod::PmodNode*>(index.internalPointer()) };
-        auto* parentNode{ node->parent() };
+        const auto* item{ static_cast<Item*>(index.internalPointer()) };
+
+        if (item->kind == Item::Kind::Tag)
+        {
+            const auto* chainStart{ findChainStart(*item->node) };
+            auto* parentNode{ chainStart->parent() };
+            while (parentNode != nullptr && isHiddenNode(*parentNode))
+            {
+                parentNode = parentNode->parent();
+            }
+
+            if (parentNode == nullptr)
+            {
+                return createIndex(0, 0, itemForNode(*chainStart));
+            }
+
+            const auto* grandParentChainStart{ findChainStart(*parentNode) };
+            const auto& siblings{ cachedSortedChildren(*grandParentChainStart) };
+            const auto it{ std::find(siblings.begin(), siblings.end(), chainStart) };
+            Q_ASSERT(it != siblings.end());
+            return createIndex(static_cast<int>(it - siblings.begin()), 0, itemForNode(*chainStart));
+        }
+
+        auto* parentNode{ item->node->parent() };
         while (parentNode != nullptr && isHiddenNode(*parentNode))
         {
             parentNode = parentNode->parent();
@@ -77,14 +123,13 @@ namespace qvistools
 
         if (grandParentNode == nullptr)
         {
-            return createIndex(0, 0, const_cast<viscore::gmod::PmodNode*>(chainStart));
+            return createIndex(0, 0, itemForNode(*chainStart));
         }
 
         const auto& siblings{ cachedSortedChildren(*grandParentNode) };
         const auto it{ std::find(siblings.begin(), siblings.end(), chainStart) };
         Q_ASSERT(it != siblings.end());
-        return createIndex(
-            static_cast<int>(it - siblings.begin()), 0, const_cast<viscore::gmod::PmodNode*>(chainStart));
+        return createIndex(static_cast<int>(it - siblings.begin()), 0, itemForNode(*chainStart));
     }
 
     int PmodTreeModel::rowCount(const QModelIndex& parent) const
@@ -99,14 +144,27 @@ namespace qvistools
             return 1;
         }
 
-        const auto* chainStart{ static_cast<viscore::gmod::PmodNode*>(parent.internalPointer()) };
-        const auto* effective{ fusedChain(*chainStart).back() };
-        return static_cast<int>(cachedSortedChildren(*effective).size());
+        const auto* parentItem{ static_cast<Item*>(parent.internalPointer()) };
+        if (parentItem->kind == Item::Kind::Tag)
+        {
+            return 0;
+        }
+
+        const auto* effective{ fusedChain(*parentItem->node).back() };
+        const auto nNodes{ cachedSortedChildren(*effective).size() };
+        const auto* tags{ tagsFor(*effective) };
+        const auto nTags{ tags != nullptr ? tags->size() : 0 };
+        return static_cast<int>(nNodes + nTags);
     }
 
     int PmodTreeModel::columnCount(const QModelIndex& /*parent*/) const
     {
         return 1;
+    }
+
+    bool PmodTreeModel::hasChildren(const QModelIndex& parent) const
+    {
+        return rowCount(parent) > 0;
     }
 
     QVariant PmodTreeModel::data(const QModelIndex& index, int role) const
@@ -116,14 +174,31 @@ namespace qvistools
             return {};
         }
 
-        const auto* node{ static_cast<viscore::gmod::PmodNode*>(index.internalPointer()) };
+        const auto* item{ static_cast<Item*>(index.internalPointer()) };
+
+        if (item->kind == Item::Kind::Tag)
+        {
+            const auto* tags{ tagsFor(*item->node) };
+            Q_ASSERT(tags != nullptr && item->tagIndex < tags->size());
+            const auto& tag{ (*tags)[item->tagIndex] };
+
+            switch (role)
+            {
+                case Qt::DisplayRole:
+                    return detail::toQString(tag.toString());
+                case PmodTagRole:
+                    return QVariant::fromValue(static_cast<const dnv::vista::sdk::MetadataTag*>(&tag));
+                default:
+                    return {};
+            }
+        }
 
         switch (role)
         {
             case Qt::DisplayRole:
-                return detail::toQString(node->node().toString());
+                return detail::toQString(item->node->node().toString());
             case PmodNodeRole:
-                return QVariant::fromValue(static_cast<const viscore::gmod::PmodNode*>(node));
+                return QVariant::fromValue(item->node);
             default:
                 return {};
         }
@@ -135,8 +210,12 @@ namespace qvistools
         {
             return {};
         }
-        const auto* node{ static_cast<const viscore::gmod::PmodNode*>(index.internalPointer()) };
-        return fusedChain(*node);
+        const auto* item{ static_cast<Item*>(index.internalPointer()) };
+        if (item->kind == Item::Kind::Tag)
+        {
+            return {};
+        }
+        return fusedChain(*item->node);
     }
 
     std::set<viscore::gmod::NodeCategory> PmodTreeModel::visibleCategories() const
@@ -160,6 +239,11 @@ namespace qvistools
 
     bool PmodTreeModel::isHiddenNode(const viscore::gmod::PmodNode& node) const
     {
+        if (m_tagsByNode.contains(&node))
+        {
+            return false;
+        }
+
         const auto category{ viscore::gmod::categoryOf(node.node()) };
 
         if (category == viscore::gmod::NodeCategory::FunctionSelection ||
@@ -186,6 +270,38 @@ namespace qvistools
         return false;
     }
 
+    const std::vector<viscore::gmod::PmodNode*>& PmodTreeModel::cachedSortedChildren(
+        const viscore::gmod::PmodNode& node) const
+    {
+        auto it{ m_sortedChildrenCache.find(&node) };
+        if (it != m_sortedChildrenCache.end())
+        {
+            return it->second;
+        }
+
+        std::vector<viscore::gmod::PmodNode*> children;
+        for (auto* child : node.children())
+        {
+            if (isHiddenNode(*child))
+            {
+                const auto& grandChildren{ cachedSortedChildren(*child) };
+                children.insert(children.end(), grandChildren.begin(), grandChildren.end());
+            }
+            else
+            {
+                children.push_back(child);
+            }
+        }
+
+        std::stable_sort(
+            children.begin(), children.end(), [](const viscore::gmod::PmodNode* a, const viscore::gmod::PmodNode* b) {
+                return viscore::utils::naturalCompare(a->node().toString(), b->node().toString()) ==
+                       std::strong_ordering::less;
+            });
+
+        return m_sortedChildrenCache.emplace(&node, std::move(children)).first->second;
+    }
+
     const std::vector<const viscore::gmod::PmodNode*>& PmodTreeModel::fusedChain(
         const viscore::gmod::PmodNode& node) const
     {
@@ -198,7 +314,7 @@ namespace qvistools
         std::vector<const viscore::gmod::PmodNode*> chain;
         const auto& children{ cachedSortedChildren(node) };
 
-        if (children.size() == 1)
+        if (children.size() == 1 && !m_tagsByNode.contains(&node))
         {
             const auto* child{ children.front() };
             const bool isGroup{
@@ -240,7 +356,7 @@ namespace qvistools
                 break;
             }
             const auto& siblings{ cachedSortedChildren(*p) };
-            if (siblings.size() == 1 && siblings.front() == current)
+            if (siblings.size() == 1 && siblings.front() == current && !m_tagsByNode.contains(current))
             {
                 const bool isGroup{
                     viscore::gmod::categoryOf(p->node()) == viscore::gmod::NodeCategory::AssetFunctionGroup ||
@@ -289,35 +405,42 @@ namespace qvistools
         return count;
     }
 
-    const std::vector<viscore::gmod::PmodNode*>& PmodTreeModel::cachedSortedChildren(
-        const viscore::gmod::PmodNode& node) const
+    const std::vector<dnv::vista::sdk::MetadataTag>* PmodTreeModel::tagsFor(const viscore::gmod::PmodNode& node) const
     {
-        auto it{ m_sortedChildrenCache.find(&node) };
-        if (it != m_sortedChildrenCache.end())
+        const auto it{ m_tagsByNode.find(&node) };
+        return it != m_tagsByNode.end() ? &it->second : nullptr;
+    }
+
+    PmodTreeModel::Item* PmodTreeModel::itemForNode(const viscore::gmod::PmodNode& node) const
+    {
+        auto it{ m_nodeItemCache.find(&node) };
+        if (it != m_nodeItemCache.end())
         {
             return it->second;
         }
 
-        std::vector<viscore::gmod::PmodNode*> children;
-        for (auto* child : node.children())
+        m_items.push_back(Item{ Item::Kind::Node, &node, 0 });
+        auto* item{ &m_items.back() };
+        m_nodeItemCache.emplace(&node, item);
+        return item;
+    }
+
+    PmodTreeModel::Item* PmodTreeModel::itemForTag(const viscore::gmod::PmodNode& node, std::size_t tagIndex) const
+    {
+        auto& items{ m_tagItemCache[&node] };
+        if (tagIndex < items.size() && items[tagIndex] != nullptr)
         {
-            if (isHiddenNode(*child))
-            {
-                const auto& grandChildren{ cachedSortedChildren(*child) };
-                children.insert(children.end(), grandChildren.begin(), grandChildren.end());
-            }
-            else
-            {
-                children.push_back(child);
-            }
+            return items[tagIndex];
         }
 
-        std::stable_sort(
-            children.begin(), children.end(), [](const viscore::gmod::PmodNode* a, const viscore::gmod::PmodNode* b) {
-                return viscore::utils::naturalCompare(a->node().toString(), b->node().toString()) ==
-                       std::strong_ordering::less;
-            });
+        if (items.size() <= tagIndex)
+        {
+            items.resize(tagIndex + 1, nullptr);
+        }
 
-        return m_sortedChildrenCache.emplace(&node, std::move(children)).first->second;
+        m_items.push_back(Item{ Item::Kind::Tag, &node, tagIndex });
+        auto* item{ &m_items.back() };
+        items[tagIndex] = item;
+        return item;
     }
 } // namespace qvistools
