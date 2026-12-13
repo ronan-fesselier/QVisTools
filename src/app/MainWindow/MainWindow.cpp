@@ -5,6 +5,7 @@
 #include "app/shared/ErrorSources.h"
 #include "app/DataChannelList/DataChannelListTabWidget.h"
 #include "app/Id/LocalIdTabWidget.h"
+#include "app/PmodExplorer/PmodTabWidget.h"
 
 #include <dnv/vista/sdk/core/Gmod.h>
 #include <dnv/vista/sdk/Version.h>
@@ -28,12 +29,22 @@ namespace qvistools
         : QMainWindow{ parent },
           m_errors{ new ErrorsPanel{ this } },
           m_localIdTab{ new LocalIdTabWidget{ gmod, m_errors, this } },
-          m_dataChannelListTab{ new DataChannelListTabWidget{ m_localIdTab->idPanel(), m_errors, this } }
+          m_dataChannelListTab{ new DataChannelListTabWidget{ m_localIdTab->idPanel(), m_errors, this } },
+          m_pmodTab{ new PmodTabWidget{ gmod.version(), this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
         setupHelpMenu();
         setupTabs();
+
+        QObject::connect(m_localIdTab, &LocalIdTabWidget::gmodChanged, this, [this](const dnv::vista::sdk::Gmod& g) {
+            m_pmodTab->setVisVersion(g.version());
+        });
+        QObject::connect(
+            m_dataChannelListTab,
+            &DataChannelListTabWidget::dataChannelsChanged,
+            m_pmodTab,
+            &PmodTabWidget::setDataChannels);
     }
 
     void MainWindow::setupStatusBar(const dnv::vista::sdk::Gmod& gmod)
@@ -122,13 +133,15 @@ namespace qvistools
         auto* tabs{ new QTabWidget{ this } };
         tabs->addTab(m_localIdTab, tr("Local/Universal ID"));
         tabs->addTab(m_dataChannelListTab, tr("Data Channel List"));
+        tabs->addTab(m_pmodTab, tr("Pmod"));
 
         const QList<QStringList> errorSourcesByTab{ { QString::fromLatin1(ErrorSources::PARSE),
                                                       QString::fromLatin1(ErrorSources::LOCAL_ID),
                                                       QString::fromLatin1(ErrorSources::UNIVERSAL_ID) },
                                                     { QString::fromLatin1(ErrorSources::HEADER),
                                                       QString::fromLatin1(ErrorSources::DATA_CHANNEL),
-                                                      QString::fromLatin1(ErrorSources::IMPORT) } };
+                                                      QString::fromLatin1(ErrorSources::IMPORT) },
+                                                    {} };
         m_errors->setVisibleSources(errorSourcesByTab.value(tabs->currentIndex()));
         QObject::connect(tabs, &QTabWidget::currentChanged, this, [this, errorSourcesByTab](int index) {
             m_errors->setVisibleSources(errorSourcesByTab.value(index));

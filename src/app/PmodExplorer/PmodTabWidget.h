@@ -1,0 +1,48 @@
+#pragma once
+
+#include <dnv/vista/sdk/transport/datachannel/DataChannel.h>
+#include <dnv/vista/sdk/core/VisVersions.h>
+
+#include <QWidget>
+
+#include <vector>
+
+class QLabel;
+class QToolButton;
+class QTreeView;
+
+namespace qvistools
+{
+    class PmodTreeModel;
+
+    class PmodTabWidget final : public QWidget
+    {
+        Q_OBJECT
+
+    public:
+        explicit PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, QWidget* parent = nullptr);
+
+        void setVisVersion(dnv::vista::sdk::VisVersion visVersion);
+        void setDataChannels(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
+
+    private:
+        void setupLayout();
+        void setupConnections();
+        void rebuildPmod();
+
+        void expandRoot();
+        void collapseAll();
+        void expandAll();
+
+        dnv::vista::sdk::VisVersion m_visVersion;
+        std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;
+
+        QTreeView* m_treeView;
+        PmodTreeModel* m_model;
+        QLabel* m_placeholderLabel;
+        QLabel* m_summaryLabel;
+        QToolButton* m_collapseAllButton;
+        QToolButton* m_expandAllButton;
+        QToolButton* m_legendButton;
+    };
+} // namespace qvistools

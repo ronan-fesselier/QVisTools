@@ -12,6 +12,7 @@ namespace qvistools
     class DataChannelListTabWidget;
     class ErrorsPanel;
     class LocalIdTabWidget;
+    class PmodTabWidget;
 
     class MainWindow final : public QMainWindow
     {
@@ -29,5 +30,6 @@ namespace qvistools
         ErrorsPanel* m_errors;
         LocalIdTabWidget* m_localIdTab;
         DataChannelListTabWidget* m_dataChannelListTab;
+        PmodTabWidget* m_pmodTab;
     };
 } // namespace qvistools

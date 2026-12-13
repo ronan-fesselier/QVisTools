@@ -42,6 +42,7 @@ add_executable(${PROJECT_NAME}
 
     json/JsonSchemaValidator.cpp
 
+    PmodExplorer/PmodTabWidget.cpp
     PmodExplorer/PmodTreeItemDelegate.cpp
     PmodExplorer/PmodTreeModel.cpp
 

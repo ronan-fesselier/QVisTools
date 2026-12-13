@@ -4,7 +4,8 @@
 
 ### Added
 
-- NIL
+- New "Pmod" tab showing the Generic Product Model subtree activated by the current Data Channel List's Local IDs, read-only, synced with the active VIS version
+- Toolbar in the Pmod tab with Collapse All, Expand All, and a Legend button describing the node categories actually visible in the current Pmod tree
 
 ### Changed
 
