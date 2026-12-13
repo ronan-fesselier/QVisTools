@@ -96,6 +96,7 @@ namespace qvistools
 
         QObject::connect(m_dataChannelListTable, &DataChannelListTableWidget::dataChannelsChanged, this, [this]() {
             m_jsonPreview->setDataChannels(m_dataChannelListTable->dataChannels());
+            emit dataChannelsChanged(m_dataChannelListTable->dataChannels());
         });
         QObject::connect(
             m_dataChannelListTable,

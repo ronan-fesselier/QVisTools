@@ -1,6 +1,10 @@
 #pragma once
 
+#include <dnv/vista/sdk/transport/datachannel/DataChannel.h>
+
 #include <QWidget>
+
+#include <vector>
 
 class QPushButton;
 
@@ -36,5 +40,8 @@ namespace qvistools
         QPushButton* m_clearButton;
 
         bool m_isImporting{ false };
+
+    signals:
+        void dataChannelsChanged(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
     };
 } // namespace qvistools
