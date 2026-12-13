@@ -112,7 +112,8 @@ namespace qvistools
     {
         m_treeView->setModel(m_model);
         m_treeView->setUniformRowHeights(true);
-        m_treeView->setItemDelegate(new GmodTreeItemDelegate{ m_treeView });
+        m_delegate = new GmodTreeItemDelegate{ m_treeView };
+        m_treeView->setItemDelegate(m_delegate);
         m_treeView->setHeaderHidden(true);
         m_treeView->installEventFilter(this);
         m_treeView->viewport()->installEventFilter(this);
@@ -244,7 +245,7 @@ namespace qvistools
             return false;
         }
 
-        const auto segments{ GmodTreeItemDelegate::buildSegments(index) };
+        const auto segments{ m_delegate->buildSegments(index) };
         if (segments.empty())
         {
             return false;

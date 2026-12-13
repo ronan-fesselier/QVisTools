@@ -24,6 +24,7 @@ namespace dnv::vista::sdk
 namespace qvistools
 {
     class GmodSearchBar;
+    class GmodTreeItemDelegate;
     class GmodTreeModel;
 
     class GmodExplorer final : public QGroupBox
@@ -60,6 +61,7 @@ namespace qvistools
         const dnv::vista::sdk::Gmod* m_gmod;
 
         GmodTreeModel* m_model;
+        GmodTreeItemDelegate* m_delegate;
         QTreeView* m_treeView;
         QToolButton* m_collapseAllButton;
         QComboBox* m_versionCombo;

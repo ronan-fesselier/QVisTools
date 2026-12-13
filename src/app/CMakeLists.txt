@@ -45,6 +45,7 @@ add_executable(${PROJECT_NAME}
     MainWindow/MainWindow.cpp
 
     shared/serialization/QJsonSerializableDocument.cpp
+    shared/ChipTreeItemDelegate.cpp
     shared/CustomFieldRow.cpp
     shared/CustomFieldsEditor.cpp
     shared/ErrorsPanel.cpp
