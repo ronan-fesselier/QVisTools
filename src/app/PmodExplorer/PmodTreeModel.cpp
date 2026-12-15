@@ -19,13 +19,16 @@ namespace qvistools
     void PmodTreeModel::setPmod(
         std::optional<viscore::gmod::Pmod> pmod,
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
-            tagGroupsByNode)
+            tagGroupsByNode,
+        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes)
     {
         beginResetModel();
         m_pmod = std::move(pmod);
         m_tagGroupsByNode = std::move(tagGroupsByNode);
+        m_secondaryNodes = std::move(secondaryNodes);
         m_sortedChildrenCache.clear();
         m_chainCache.clear();
+        m_secondaryOnlyBranchCache.clear();
         m_items.clear();
         m_nodeItemCache.clear();
         m_tagItemCache.clear();
@@ -267,6 +270,11 @@ namespace qvistools
             return false;
         }
 
+        if (m_secondaryNodes.contains(&node) && isSecondaryOnlyBranch(node))
+        {
+            return true;
+        }
+
         const auto category{ viscore::gmod::categoryOf(node.node()) };
 
         if (category == viscore::gmod::NodeCategory::FunctionSelection ||
@@ -291,6 +299,33 @@ namespace qvistools
         }
 
         return false;
+    }
+
+    bool PmodTreeModel::isSecondaryOnlyBranch(const viscore::gmod::PmodNode& node) const
+    {
+        auto it{ m_secondaryOnlyBranchCache.find(&node) };
+        if (it != m_secondaryOnlyBranchCache.end())
+        {
+            return it->second;
+        }
+
+        m_secondaryOnlyBranchCache.emplace(&node, true);
+
+        bool result{ !m_tagGroupsByNode.contains(&node) };
+        if (result)
+        {
+            for (const auto* child : node.children())
+            {
+                if (!isSecondaryOnlyBranch(*child))
+                {
+                    result = false;
+                    break;
+                }
+            }
+        }
+
+        m_secondaryOnlyBranchCache[&node] = result;
+        return result;
     }
 
     const std::vector<viscore::gmod::PmodNode*>& PmodTreeModel::cachedSortedChildren(

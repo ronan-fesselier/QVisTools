@@ -23,6 +23,7 @@
 
 #include <set>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace qvistools
 {
@@ -199,16 +200,25 @@ namespace qvistools
 
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             tagGroupsByNode;
+        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes;
         for (const auto& localId : localIds)
         {
-            const auto* node{ result.pmod->nodeByPath(localId.primaryItem()) };
-            if (node == nullptr)
+            const auto* primaryNode{ result.pmod->nodeByPath(localId.primaryItem()) };
+            if (primaryNode != nullptr)
             {
-                continue;
+                tagGroupsByNode[primaryNode].push_back(localId.metadataTags());
             }
-            tagGroupsByNode[node].push_back(localId.metadataTags());
+
+            if (localId.secondaryItem().has_value())
+            {
+                const auto* secondaryNode{ result.pmod->nodeByPath(*localId.secondaryItem()) };
+                if (secondaryNode != nullptr)
+                {
+                    secondaryNodes.insert(secondaryNode);
+                }
+            }
         }
 
-        m_model->setPmod(std::move(result.pmod), std::move(tagGroupsByNode));
+        m_model->setPmod(std::move(result.pmod), std::move(tagGroupsByNode), std::move(secondaryNodes));
     }
 } // namespace qvistools

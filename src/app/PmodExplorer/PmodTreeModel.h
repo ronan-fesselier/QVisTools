@@ -14,6 +14,7 @@
 #include <optional>
 #include <set>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 namespace qvistools
@@ -34,7 +35,8 @@ namespace qvistools
         void setPmod(
             std::optional<viscore::gmod::Pmod> pmod,
             std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
-                tagGroupsByNode = {});
+                tagGroupsByNode = {},
+            std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes = {});
 
         virtual QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;
         virtual QModelIndex parent(const QModelIndex& index) const override;
@@ -62,6 +64,7 @@ namespace qvistools
         };
 
         [[nodiscard]] bool isHiddenNode(const viscore::gmod::PmodNode& node) const;
+        [[nodiscard]] bool isSecondaryOnlyBranch(const viscore::gmod::PmodNode& node) const;
 
         const std::vector<viscore::gmod::PmodNode*>& cachedSortedChildren(const viscore::gmod::PmodNode& node) const;
         const std::vector<const viscore::gmod::PmodNode*>& fusedChain(const viscore::gmod::PmodNode& node) const;
@@ -80,10 +83,12 @@ namespace qvistools
         std::optional<viscore::gmod::Pmod> m_pmod;
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             m_tagGroupsByNode;
+        std::unordered_set<const viscore::gmod::PmodNode*> m_secondaryNodes;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, std::vector<viscore::gmod::PmodNode*>>
             m_sortedChildrenCache;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, std::vector<const viscore::gmod::PmodNode*>>
             m_chainCache;
+        mutable std::unordered_map<const viscore::gmod::PmodNode*, bool> m_secondaryOnlyBranchCache;
         mutable std::deque<Item> m_items;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, Item*> m_nodeItemCache;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, std::vector<Item*>> m_tagItemCache;
