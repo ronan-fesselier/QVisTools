@@ -8,6 +8,7 @@
 #include <viscore/gmod/NodeCategory.h>
 #include <viscore/gmod/Pmod.h>
 
+#include <dnv/vista/sdk/core/CodebookName.h>
 #include <dnv/vista/sdk/core/LocalId.h>
 #include <dnv/vista/sdk/core/MetadataTag.h>
 
@@ -21,6 +22,7 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 
+#include <array>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -36,7 +38,9 @@ namespace qvistools
                 return {};
             }
 
-            QString html{ QStringLiteral("<table cellpadding='2' cellspacing='0'>") };
+            QString html{ QStringLiteral(
+                "<table cellpadding='2' cellspacing='0'>"
+                "<tr><td colspan='2'>&nbsp;<b>Node categories</b></td></tr>") };
 
             std::vector<viscore::gmod::NodeCategory> sorted{ categories.begin(), categories.end() };
 
@@ -60,6 +64,28 @@ namespace qvistools
                             .arg(color.name(), names.join(QStringLiteral(" / ")));
 
                 i = j;
+            }
+
+            html += QStringLiteral(
+                "<tr><td colspan='2'><hr></td></tr>"
+                "<tr><td colspan='2'>&nbsp;<b>Metadata tags</b></td></tr>");
+
+            static constexpr std::array<dnv::vista::sdk::CodebookName, 8> tagNames{
+                dnv::vista::sdk::CodebookName::Quantity,    dnv::vista::sdk::CodebookName::Content,
+                dnv::vista::sdk::CodebookName::Calculation, dnv::vista::sdk::CodebookName::State,
+                dnv::vista::sdk::CodebookName::Command,     dnv::vista::sdk::CodebookName::Type,
+                dnv::vista::sdk::CodebookName::Position,    dnv::vista::sdk::CodebookName::Detail
+            };
+
+            for (const auto tagName : tagNames)
+            {
+                const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tagName) };
+                html += QStringLiteral(
+                            "<tr>"
+                            "<td><span style='background:%1'>&nbsp;&nbsp;&nbsp;</span></td>"
+                            "<td>&nbsp;%2</td>"
+                            "</tr>")
+                            .arg(tagChipColor(tagName).name(), detail::toQString(prefix));
             }
 
             return html + QStringLiteral("</table>");

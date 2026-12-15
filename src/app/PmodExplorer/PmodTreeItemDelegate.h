@@ -2,8 +2,12 @@
 
 #include "app/shared/ChipTreeItemDelegate.h"
 
+#include <dnv/vista/sdk/core/CodebookName.h>
+
 namespace qvistools
 {
+    [[nodiscard]] QColor tagChipColor(dnv::vista::sdk::CodebookName name);
+
     class PmodTreeItemDelegate final : public ChipTreeItemDelegate
     {
         Q_OBJECT

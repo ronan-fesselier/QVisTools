@@ -18,32 +18,32 @@ namespace qvistools
     namespace
     {
         constexpr auto TAG_CHIP_CATEGORY{ viscore::gmod::NodeCategory::Other };
-
-        QColor tagChipColor(dnv::vista::sdk::CodebookName name)
-        {
-            switch (name)
-            {
-                case dnv::vista::sdk::CodebookName::Quantity:
-                    return QColor{ "#3987e5" };
-                case dnv::vista::sdk::CodebookName::Content:
-                    return QColor{ "#199e70" };
-                case dnv::vista::sdk::CodebookName::Calculation:
-                    return QColor{ "#d95926" };
-                case dnv::vista::sdk::CodebookName::State:
-                    return QColor{ "#830078" };
-                case dnv::vista::sdk::CodebookName::Command:
-                    return QColor{ "#9085e9" };
-                case dnv::vista::sdk::CodebookName::Type:
-                    return QColor{ "#df9308" };
-                case dnv::vista::sdk::CodebookName::Position:
-                    return QColor{ "#d55181" };
-                case dnv::vista::sdk::CodebookName::Detail:
-                    return QColor{ "#e66767" };
-                default:
-                    return QColor{ "#5a5a5a" };
-            }
-        }
     } // namespace
+
+    QColor tagChipColor(dnv::vista::sdk::CodebookName name)
+    {
+        switch (name)
+        {
+            case dnv::vista::sdk::CodebookName::Quantity:
+                return QColor{ "#3987e5" };
+            case dnv::vista::sdk::CodebookName::Content:
+                return QColor{ "#199e70" };
+            case dnv::vista::sdk::CodebookName::Calculation:
+                return QColor{ "#d95926" };
+            case dnv::vista::sdk::CodebookName::State:
+                return QColor{ "#830078" };
+            case dnv::vista::sdk::CodebookName::Command:
+                return QColor{ "#9085e9" };
+            case dnv::vista::sdk::CodebookName::Type:
+                return QColor{ "#df9308" };
+            case dnv::vista::sdk::CodebookName::Position:
+                return QColor{ "#d55181" };
+            case dnv::vista::sdk::CodebookName::Detail:
+                return QColor{ "#e66767" };
+            default:
+                return QColor{ "#5a5a5a" };
+        }
+    }
 
     PmodTreeItemDelegate::PmodTreeItemDelegate(QObject* parent)
         : ChipTreeItemDelegate{ parent }
