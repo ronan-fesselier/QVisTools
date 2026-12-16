@@ -51,6 +51,12 @@ namespace qvistools
 
     QString PmodTreeItemDelegate::rowName(const QModelIndex& index) const
     {
+        const auto secondaryLabel{ index.data(PmodTreeModel::PmodSecondaryLabelRole) };
+        if (secondaryLabel.isValid())
+        {
+            return secondaryLabel.toString();
+        }
+
         const auto* model{ qobject_cast<const PmodTreeModel*>(index.model()) };
         if (model == nullptr)
         {

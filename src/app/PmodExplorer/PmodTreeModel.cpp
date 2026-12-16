@@ -20,18 +20,40 @@ namespace qvistools
         std::optional<viscore::gmod::Pmod> pmod,
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             tagGroupsByNode,
-        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes)
+        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes,
+        std::unordered_map<
+            SecondaryGroupKey,
+            std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
+            SecondaryGroupKeyHash> tagGroupsBySecondary)
     {
         beginResetModel();
         m_pmod = std::move(pmod);
         m_tagGroupsByNode = std::move(tagGroupsByNode);
         m_secondaryNodes = std::move(secondaryNodes);
+        m_tagGroupsBySecondary = std::move(tagGroupsBySecondary);
+
+        m_secondaryLabelsByNode.clear();
+        for (const auto& [key, groups] : m_tagGroupsBySecondary)
+        {
+            auto& labels{ m_secondaryLabelsByNode[key.node] };
+            if (std::find(labels.begin(), labels.end(), key.secondaryLabel) == labels.end())
+            {
+                labels.push_back(key.secondaryLabel);
+            }
+        }
+        for (auto& [node, labels] : m_secondaryLabelsByNode)
+        {
+            std::sort(labels.begin(), labels.end());
+        }
+
         m_sortedChildrenCache.clear();
         m_chainCache.clear();
         m_secondaryOnlyBranchCache.clear();
         m_items.clear();
         m_nodeItemCache.clear();
         m_tagItemCache.clear();
+        m_secondaryGroupItemCache.clear();
+        m_secondaryTagItemCache.clear();
         endResetModel();
     }
 
@@ -57,13 +79,25 @@ namespace qvistools
             return {};
         }
 
-        const auto* effective{ fusedChain(*parentItem->node).back() };
-        const auto& children{ cachedSortedChildren(*effective) };
         if (row < 0)
         {
             return {};
         }
         const auto uRow{ static_cast<std::size_t>(row) };
+
+        if (parentItem->kind == Item::Kind::SecondaryGroup)
+        {
+            const auto* tagGroups{ tagGroupsForSecondary(*parentItem->node, parentItem->secondaryLabel) };
+            if (tagGroups == nullptr || uRow >= tagGroups->size())
+            {
+                return {};
+            }
+            return createIndex(
+                row, column, itemForSecondaryTagGroup(*parentItem->node, parentItem->secondaryLabel, uRow));
+        }
+
+        const auto* effective{ fusedChain(*parentItem->node).back() };
+        const auto& children{ cachedSortedChildren(*effective) };
 
         const auto* tagGroups{ tagGroupsFor(*effective) };
         const auto nTagGroups{ tagGroups != nullptr ? tagGroups->size() : 0 };
@@ -73,7 +107,16 @@ namespace qvistools
             return createIndex(row, column, itemForTagGroup(*effective, uRow));
         }
 
-        const auto childRow{ uRow - nTagGroups };
+        const auto* secondaryLabels{ secondaryLabelsFor(*effective) };
+        const auto nSecondaryGroups{ secondaryLabels != nullptr ? secondaryLabels->size() : 0 };
+        const auto secondaryRow{ uRow - nTagGroups };
+
+        if (secondaryRow < nSecondaryGroups)
+        {
+            return createIndex(row, column, itemForSecondaryGroup(*effective, (*secondaryLabels)[secondaryRow]));
+        }
+
+        const auto childRow{ secondaryRow - nSecondaryGroups };
         if (childRow >= children.size())
         {
             return {};
@@ -91,7 +134,12 @@ namespace qvistools
 
         const auto* item{ static_cast<Item*>(index.internalPointer()) };
 
-        if (item->kind == Item::Kind::Tag)
+        if (item->kind == Item::Kind::Tag && !item->secondaryLabel.isEmpty())
+        {
+            return createIndex(0, 0, itemForSecondaryGroup(*item->node, item->secondaryLabel));
+        }
+
+        if (item->kind == Item::Kind::Tag || item->kind == Item::Kind::SecondaryGroup)
         {
             const auto* chainStart{ findChainStart(*item->node) };
             auto* parentNode{ chainStart->parent() };
@@ -111,8 +159,14 @@ namespace qvistools
             Q_ASSERT(it != siblings.end());
             const auto* grandParentTagGroups{ tagGroupsFor(*grandParentChainStart) };
             const auto grandParentNTagGroups{ grandParentTagGroups != nullptr ? grandParentTagGroups->size() : 0 };
+            const auto* grandParentSecondaryLabels{ secondaryLabelsFor(*grandParentChainStart) };
+            const auto grandParentNSecondaryGroups{ grandParentSecondaryLabels != nullptr
+                                                        ? grandParentSecondaryLabels->size()
+                                                        : 0 };
             return createIndex(
-                static_cast<int>(grandParentNTagGroups + static_cast<std::size_t>(it - siblings.begin())),
+                static_cast<int>(
+                    grandParentNTagGroups + grandParentNSecondaryGroups +
+                    static_cast<std::size_t>(it - siblings.begin())),
                 0,
                 itemForNode(*chainStart));
         }
@@ -144,8 +198,13 @@ namespace qvistools
         Q_ASSERT(it != siblings.end());
         const auto* grandParentTagGroups{ tagGroupsFor(*grandParentNode) };
         const auto grandParentNTagGroups{ grandParentTagGroups != nullptr ? grandParentTagGroups->size() : 0 };
+        const auto* grandParentSecondaryLabels{ secondaryLabelsFor(*grandParentNode) };
+        const auto grandParentNSecondaryGroups{ grandParentSecondaryLabels != nullptr
+                                                    ? grandParentSecondaryLabels->size()
+                                                    : 0 };
         return createIndex(
-            static_cast<int>(grandParentNTagGroups + static_cast<std::size_t>(it - siblings.begin())),
+            static_cast<int>(
+                grandParentNTagGroups + grandParentNSecondaryGroups + static_cast<std::size_t>(it - siblings.begin())),
             0,
             itemForNode(*chainStart));
     }
@@ -168,11 +227,19 @@ namespace qvistools
             return 0;
         }
 
+        if (parentItem->kind == Item::Kind::SecondaryGroup)
+        {
+            const auto* tagGroups{ tagGroupsForSecondary(*parentItem->node, parentItem->secondaryLabel) };
+            return tagGroups != nullptr ? static_cast<int>(tagGroups->size()) : 0;
+        }
+
         const auto* effective{ fusedChain(*parentItem->node).back() };
         const auto nNodes{ cachedSortedChildren(*effective).size() };
         const auto* tagGroups{ tagGroupsFor(*effective) };
         const auto nTagGroups{ tagGroups != nullptr ? tagGroups->size() : 0 };
-        return static_cast<int>(nNodes + nTagGroups);
+        const auto* secondaryLabels{ secondaryLabelsFor(*effective) };
+        const auto nSecondaryGroups{ secondaryLabels != nullptr ? secondaryLabels->size() : 0 };
+        return static_cast<int>(nNodes + nTagGroups + nSecondaryGroups);
     }
 
     int PmodTreeModel::columnCount(const QModelIndex& /*parent*/) const
@@ -196,7 +263,9 @@ namespace qvistools
 
         if (item->kind == Item::Kind::Tag)
         {
-            const auto* tagGroups{ tagGroupsFor(*item->node) };
+            const auto* tagGroups{ item->secondaryLabel.isEmpty()
+                                       ? tagGroupsFor(*item->node)
+                                       : tagGroupsForSecondary(*item->node, item->secondaryLabel) };
             Q_ASSERT(tagGroups != nullptr && item->tagGroupIndex < tagGroups->size());
             const auto& tags{ (*tagGroups)[item->tagGroupIndex] };
 
@@ -214,6 +283,18 @@ namespace qvistools
                 }
                 case PmodTagRole:
                     return QVariant::fromValue(static_cast<const std::vector<dnv::vista::sdk::MetadataTag>*>(&tags));
+                default:
+                    return {};
+            }
+        }
+
+        if (item->kind == Item::Kind::SecondaryGroup)
+        {
+            switch (role)
+            {
+                case Qt::DisplayRole:
+                case PmodSecondaryLabelRole:
+                    return item->secondaryLabel;
                 default:
                     return {};
             }
@@ -237,7 +318,7 @@ namespace qvistools
             return {};
         }
         const auto* item{ static_cast<Item*>(index.internalPointer()) };
-        if (item->kind == Item::Kind::Tag)
+        if (item->kind != Item::Kind::Node)
         {
             return {};
         }
@@ -265,7 +346,7 @@ namespace qvistools
 
     bool PmodTreeModel::isHiddenNode(const viscore::gmod::PmodNode& node) const
     {
-        if (m_tagGroupsByNode.contains(&node))
+        if (hasAnyTagGroups(node))
         {
             return false;
         }
@@ -311,7 +392,7 @@ namespace qvistools
 
         m_secondaryOnlyBranchCache.emplace(&node, true);
 
-        bool result{ !m_tagGroupsByNode.contains(&node) };
+        bool result{ !hasAnyTagGroups(node) };
         if (result)
         {
             for (const auto* child : node.children())
@@ -372,7 +453,7 @@ namespace qvistools
         std::vector<const viscore::gmod::PmodNode*> chain;
         const auto& children{ cachedSortedChildren(node) };
 
-        if (children.size() == 1 && !m_tagGroupsByNode.contains(&node))
+        if (children.size() == 1 && !hasAnyTagGroups(node))
         {
             const auto* child{ children.front() };
             const bool isGroup{
@@ -414,7 +495,7 @@ namespace qvistools
                 break;
             }
             const auto& siblings{ cachedSortedChildren(*p) };
-            if (siblings.size() == 1 && siblings.front() == current && !m_tagGroupsByNode.contains(current))
+            if (siblings.size() == 1 && siblings.front() == current && !hasAnyTagGroups(*current))
             {
                 const bool isGroup{
                     viscore::gmod::categoryOf(p->node()) == viscore::gmod::NodeCategory::AssetFunctionGroup ||
@@ -470,6 +551,24 @@ namespace qvistools
         return it != m_tagGroupsByNode.end() ? &it->second : nullptr;
     }
 
+    bool PmodTreeModel::hasAnyTagGroups(const viscore::gmod::PmodNode& node) const
+    {
+        return m_tagGroupsByNode.contains(&node) || m_secondaryLabelsByNode.contains(&node);
+    }
+
+    const std::vector<QString>* PmodTreeModel::secondaryLabelsFor(const viscore::gmod::PmodNode& node) const
+    {
+        const auto it{ m_secondaryLabelsByNode.find(&node) };
+        return it != m_secondaryLabelsByNode.end() ? &it->second : nullptr;
+    }
+
+    const std::vector<std::vector<dnv::vista::sdk::MetadataTag>>* PmodTreeModel::tagGroupsForSecondary(
+        const viscore::gmod::PmodNode& node, const QString& secondaryLabel) const
+    {
+        const auto it{ m_tagGroupsBySecondary.find(SecondaryGroupKey{ &node, secondaryLabel }) };
+        return it != m_tagGroupsBySecondary.end() ? &it->second : nullptr;
+    }
+
     PmodTreeModel::Item* PmodTreeModel::itemForNode(const viscore::gmod::PmodNode& node) const
     {
         auto it{ m_nodeItemCache.find(&node) };
@@ -478,7 +577,7 @@ namespace qvistools
             return it->second;
         }
 
-        m_items.push_back(Item{ Item::Kind::Node, &node, 0 });
+        m_items.push_back(Item{ Item::Kind::Node, &node, 0, {} });
         auto* item{ &m_items.back() };
         m_nodeItemCache.emplace(&node, item);
         return item;
@@ -498,7 +597,44 @@ namespace qvistools
             items.resize(tagGroupIndex + 1, nullptr);
         }
 
-        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex });
+        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex, {} });
+        auto* item{ &m_items.back() };
+        items[tagGroupIndex] = item;
+        return item;
+    }
+
+    PmodTreeModel::Item* PmodTreeModel::itemForSecondaryGroup(
+        const viscore::gmod::PmodNode& node, const QString& secondaryLabel) const
+    {
+        const SecondaryGroupKey key{ &node, secondaryLabel };
+        auto it{ m_secondaryGroupItemCache.find(key) };
+        if (it != m_secondaryGroupItemCache.end())
+        {
+            return it->second;
+        }
+
+        m_items.push_back(Item{ Item::Kind::SecondaryGroup, &node, 0, secondaryLabel });
+        auto* item{ &m_items.back() };
+        m_secondaryGroupItemCache.emplace(key, item);
+        return item;
+    }
+
+    PmodTreeModel::Item* PmodTreeModel::itemForSecondaryTagGroup(
+        const viscore::gmod::PmodNode& node, const QString& secondaryLabel, std::size_t tagGroupIndex) const
+    {
+        const SecondaryGroupKey key{ &node, secondaryLabel };
+        auto& items{ m_secondaryTagItemCache[key] };
+        if (tagGroupIndex < items.size() && items[tagGroupIndex] != nullptr)
+        {
+            return items[tagGroupIndex];
+        }
+
+        if (items.size() <= tagGroupIndex)
+        {
+            items.resize(tagGroupIndex + 1, nullptr);
+        }
+
+        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex, secondaryLabel });
         auto* item{ &m_items.back() };
         items[tagGroupIndex] = item;
         return item;

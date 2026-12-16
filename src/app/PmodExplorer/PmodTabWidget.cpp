@@ -9,6 +9,7 @@
 #include <viscore/gmod/Pmod.h>
 
 #include <dnv/vista/sdk/core/CodebookName.h>
+#include <dnv/vista/sdk/core/GmodPath.h>
 #include <dnv/vista/sdk/core/LocalId.h>
 #include <dnv/vista/sdk/core/MetadataTag.h>
 
@@ -89,6 +90,24 @@ namespace qvistools
             }
 
             return html + QStringLiteral("</table>");
+        }
+
+        QString secondaryItemLabel(const dnv::vista::sdk::GmodPath& secondaryItem)
+        {
+            QStringList parts;
+            for (const auto& [depth, name] : secondaryItem.commonNames())
+            {
+                QString part{ detail::toQString(name) };
+                const auto& node{ secondaryItem[depth] };
+                if (node.location().has_value())
+                {
+                    part += QStringLiteral(" ") + detail::toQString(node.location()->value());
+                }
+                parts << part;
+            }
+
+            const auto path{ QStringLiteral("(") + detail::toQString(secondaryItem.toString()) + QStringLiteral(")") };
+            return parts.isEmpty() ? path : QStringLiteral("for %1 %2").arg(parts.join(QStringLiteral(" ")), path);
         }
     } // namespace
 
@@ -227,24 +246,41 @@ namespace qvistools
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             tagGroupsByNode;
         std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes;
+        std::unordered_map<
+            PmodTreeModel::SecondaryGroupKey,
+            std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
+            PmodTreeModel::SecondaryGroupKeyHash>
+            tagGroupsBySecondary;
         for (const auto& localId : localIds)
         {
             const auto* primaryNode{ result.pmod->nodeByPath(localId.primaryItem()) };
-            if (primaryNode != nullptr)
+            if (primaryNode == nullptr)
             {
-                tagGroupsByNode[primaryNode].push_back(localId.metadataTags());
+                continue;
             }
 
             if (localId.secondaryItem().has_value())
             {
+                const auto label{ secondaryItemLabel(*localId.secondaryItem()) };
+                tagGroupsBySecondary[PmodTreeModel::SecondaryGroupKey{ primaryNode, label }].push_back(
+                    localId.metadataTags());
+
                 const auto* secondaryNode{ result.pmod->nodeByPath(*localId.secondaryItem()) };
                 if (secondaryNode != nullptr)
                 {
                     secondaryNodes.insert(secondaryNode);
                 }
             }
+            else
+            {
+                tagGroupsByNode[primaryNode].push_back(localId.metadataTags());
+            }
         }
 
-        m_model->setPmod(std::move(result.pmod), std::move(tagGroupsByNode), std::move(secondaryNodes));
+        m_model->setPmod(
+            std::move(result.pmod),
+            std::move(tagGroupsByNode),
+            std::move(secondaryNodes),
+            std::move(tagGroupsBySecondary));
     }
 } // namespace qvistools

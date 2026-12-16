@@ -10,6 +10,7 @@
 - Color-code metadata tag chips in the Pmod tab by their ISO 19848 tag category
 - Group a Data Channel's metadata tags onto a single row in the Pmod tab instead of one row per tag
 - Hide a secondary item's branch in the Pmod tab when it has no measurement of its own (neither itself nor any descendant is a primary item)
+- Group a primary item's metadata tags in the Pmod tab by secondary item when present, labeled with the secondary item's common name and path (e.g. "for Main generator engine 1 (511.11-1/C101)")
 
 ### Changed
 
