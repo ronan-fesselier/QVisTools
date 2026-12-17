@@ -4,19 +4,11 @@
 
 ### Added
 
-- New "Pmod" tab showing the Generic Product Model subtree activated by the current Data Channel List's Local IDs, read-only, synced with the active VIS version
-- Toolbar in the Pmod tab with Collapse All, Expand All, and a Legend button describing the node categories actually visible in the current Pmod tree
-- Display each Data Channel's ISO 19848 metadata tags (qty, cnt, calc, state, cmd, type, pos, detail) as child rows under their primary item node in the Pmod tab
-- Color-code metadata tag chips in the Pmod tab by their ISO 19848 tag category
-- Group a Data Channel's metadata tags onto a single row in the Pmod tab instead of one row per tag
-- Hide a secondary item's branch in the Pmod tab when it has no measurement of its own (neither itself nor any descendant is a primary item)
-- Group a primary item's metadata tags in the Pmod tab by secondary item when present, labeled with the secondary item's common name and path (e.g. "for Main generator engine 1 (511.11-1/C101)")
-- Export the Pmod tab's tree as a PNG image, named after the Data Channel List's Ship ID and export timestamp
-- Show the Data Channel List's Ship ID next to the Pmod tree's root node
+- NIL
 
 ### Changed
 
-- Default the Data Channel List JSON export's file name to the Ship ID and export timestamp
+- NIL
 
 ### Deprecated
 
@@ -33,6 +25,23 @@
 ### Security
 
 - NIL
+
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- New "Pmod" tab showing the Generic Product Model subtree activated by the current Data Channel List's Local IDs, read-only, synced with the active VIS version
+- Toolbar in the Pmod tab with Collapse All, Expand All, and a Legend button describing the node categories actually visible in the current Pmod tree
+- Display each Data Channel's ISO 19848 metadata tags (qty, cnt, calc, state, cmd, type, pos, detail) as child rows under their primary item node in the Pmod tab
+- Color-code metadata tag chips in the Pmod tab by their ISO 19848 tag category
+- Hide a secondary item's branch in the Pmod tab when it has no measurement of its own (neither itself nor any descendant is a primary item)
+- Group a Data Channel's metadata tags onto a single row in the Pmod tab, further grouped by secondary item when present and labeled with the secondary item's common name and path (e.g. "for Main generator engine 1 (511.11-1/C101)")
+- Export the Pmod tab's tree as a PNG image, named after the Data Channel List's Ship ID and export timestamp
+- Show the Data Channel List's Ship ID next to the Pmod tree's root node
+
+### Changed
+
+- Default the Data Channel List JSON export's file name to the Ship ID and export timestamp
 
 ## [0.2.0] - 2026-12-12
 
@@ -72,6 +81,7 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ronan-fesselier/QVisTools/releases/tag/v0.1.0

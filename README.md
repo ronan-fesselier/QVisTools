@@ -20,10 +20,15 @@ and editing Data Channel Lists (ISO 19848).
   parse existing IDs. Built live, with per-field validation errors.
 - **Data Channel List builder**: edit the ISO 19848 Header, manage a list of
   Data Channels (identifier + property + restrictions + `xs:any` custom
-  fields exposed generically), import/export JSON, with a syntax-highlighted
-  live preview.
+  fields exposed generically), import/export JSON named after the Ship ID,
+  with a syntax-highlighted live preview.
 - **JSON Schema validation**: validate the Data Channel List against the
   ISO 19848 Draft 2020-12 schema.
+- **Pmod explorer**: the Generic Product Model subtree activated by the
+  current Data Channel List's Local IDs, read-only, with the Ship ID shown
+  on its root node. Each Data Channel's ISO 19848 metadata tags are shown
+  as color-coded chips grouped by secondary item, and the tree can be
+  exported as a PNG image.
 
 ## Download
 
@@ -37,7 +42,7 @@ Pre-built binaries are available on the [Releases](https://github.com/ronan-fess
 
 The project is split into two layers:
 
-- **`viscore`** (`src/core/`): portable C++20 library, **zero Qt dependency**.
+- **`viscore`** (`src/viscore/`): portable C++20 library, **zero Qt dependency**.
   Provides Gmod navigation, codebook helpers, Local/Universal ID builders,
   ISO 19848 datachannel builders, and a search index. Consumable by any
   C++ front-end (CLI, server, tests, bindings).
