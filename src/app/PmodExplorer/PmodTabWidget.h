@@ -5,6 +5,7 @@
 
 #include <QWidget>
 
+#include <optional>
 #include <vector>
 
 class QLabel;
@@ -24,6 +25,7 @@ namespace qvistools
 
         void setVisVersion(dnv::vista::sdk::VisVersion visVersion);
         void setDataChannels(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
+        void setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header);
 
     private:
         void setupLayout();
@@ -33,9 +35,11 @@ namespace qvistools
         void expandRoot();
         void collapseAll();
         void expandAll();
+        void exportToPng();
 
         dnv::vista::sdk::VisVersion m_visVersion;
         std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;
+        std::optional<dnv::vista::sdk::transport::datachannel::Header> m_header;
 
         QTreeView* m_treeView;
         PmodTreeModel* m_model;
@@ -44,5 +48,6 @@ namespace qvistools
         QToolButton* m_collapseAllButton;
         QToolButton* m_expandAllButton;
         QToolButton* m_legendButton;
+        QToolButton* m_exportPngButton;
     };
 } // namespace qvistools

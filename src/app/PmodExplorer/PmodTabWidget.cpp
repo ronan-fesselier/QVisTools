@@ -14,8 +14,16 @@
 #include <dnv/vista/sdk/core/MetadataTag.h>
 
 #include <QApplication>
+#include <QDateTime>
+#include <QFileDialog>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
+#include <QItemSelectionModel>
+#include <QPainter>
+#include <QPersistentModelIndex>
+#include <QPixmap>
+#include <QRegularExpression>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
@@ -23,10 +31,12 @@
 #include <QTreeView>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <array>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 namespace qvistools
 {
@@ -109,6 +119,21 @@ namespace qvistools
             const auto path{ QStringLiteral("(") + detail::toQString(secondaryItem.toString()) + QStringLiteral(")") };
             return parts.isEmpty() ? path : QStringLiteral("for %1 %2").arg(parts.join(QStringLiteral(" ")), path);
         }
+
+        void collectExpanded(QTreeView* treeView, const QModelIndex& parent, std::vector<QPersistentModelIndex>& out)
+        {
+            const auto* model{ treeView->model() };
+            const auto rows{ model->rowCount(parent) };
+            for (int row{ 0 }; row < rows; ++row)
+            {
+                const auto index{ model->index(row, 0, parent) };
+                if (treeView->isExpanded(index))
+                {
+                    out.emplace_back(index);
+                }
+                collectExpanded(treeView, index, out);
+            }
+        }
     } // namespace
 
     PmodTabWidget::PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, QWidget* parent)
@@ -121,7 +146,8 @@ namespace qvistools
           m_summaryLabel{ new QLabel{ this } },
           m_collapseAllButton{ new QToolButton{ this } },
           m_expandAllButton{ new QToolButton{ this } },
-          m_legendButton{ new QToolButton{ this } }
+          m_legendButton{ new QToolButton{ this } },
+          m_exportPngButton{ new QToolButton{ this } }
     {
         m_treeView->setModel(m_model);
         m_treeView->setHeaderHidden(true);
@@ -143,6 +169,15 @@ namespace qvistools
         m_legendButton->setAutoRaise(true);
         m_legendButton->setFocusPolicy(Qt::NoFocus);
 
+        m_exportPngButton->setIcon(QApplication::style()->standardIcon(QStyle::SP_DialogSaveButton));
+        m_exportPngButton->setAutoRaise(true);
+        m_exportPngButton->setToolTip(tr("Export tree as PNG"));
+        m_exportPngButton->setFixedWidth(m_exportPngButton->sizeHint().width());
+
+        m_collapseAllButton->setEnabled(false);
+        m_expandAllButton->setEnabled(false);
+        m_exportPngButton->setEnabled(false);
+
         setupLayout();
         setupConnections();
     }
@@ -160,6 +195,7 @@ namespace qvistools
         toolbarLayout->addWidget(m_collapseAllButton);
         toolbarLayout->addWidget(m_expandAllButton);
         toolbarLayout->addWidget(m_legendButton);
+        toolbarLayout->addWidget(m_exportPngButton);
 
         auto* layout{ new QVBoxLayout{ this } };
         layout->addLayout(toolbarLayout);
@@ -176,6 +212,10 @@ namespace qvistools
             m_summaryLabel->setText(
                 hasPmod ? tr("%1 channels · %2 nodes").arg(m_dataChannels.size()).arg(m_model->visibleRowCount())
                         : QString{});
+
+            m_collapseAllButton->setEnabled(hasPmod);
+            m_expandAllButton->setEnabled(hasPmod);
+            m_exportPngButton->setEnabled(hasPmod);
         });
 
         QObject::connect(m_treeView, &QTreeView::collapsed, this, [this](const QModelIndex& index) {
@@ -190,6 +230,7 @@ namespace qvistools
     {
         QObject::connect(m_collapseAllButton, &QToolButton::clicked, this, &PmodTabWidget::collapseAll);
         QObject::connect(m_expandAllButton, &QToolButton::clicked, this, &PmodTabWidget::expandAll);
+        QObject::connect(m_exportPngButton, &QToolButton::clicked, this, &PmodTabWidget::exportToPng);
     }
 
     void PmodTabWidget::expandRoot()
@@ -208,6 +249,76 @@ namespace qvistools
         m_treeView->expandAll();
     }
 
+    void PmodTabWidget::exportToPng()
+    {
+        if (!m_model->index(0, 0).isValid())
+        {
+            return;
+        }
+
+        const auto shipId{ m_header ? detail::toQString(m_header->shipId().toString()) : QStringLiteral("unknown") };
+        auto sanitizedShipId{ shipId };
+        sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
+
+        const auto defaultFileName{ QStringLiteral("PMOD_") + sanitizedShipId + QStringLiteral("_") +
+                                    QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")) +
+                                    QStringLiteral(".png") };
+
+        auto fileName{ QFileDialog::getSaveFileName(
+            this, tr("Export Pmod tree as PNG"), defaultFileName, tr("PNG images (*.png)")) };
+        if (fileName.isEmpty())
+        {
+            return;
+        }
+        if (!fileName.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive))
+        {
+            fileName += QStringLiteral(".png");
+        }
+
+        std::vector<QPersistentModelIndex> previouslyExpanded;
+        collectExpanded(m_treeView, {}, previouslyExpanded);
+        const auto previousSelection{ m_treeView->selectionModel()->selection() };
+        m_treeView->clearSelection();
+
+        m_treeView->expandAll();
+        m_treeView->resizeColumnToContents(0);
+
+        QModelIndex lastIndex{ m_model->index(0, 0) };
+        while (m_treeView->model()->rowCount(lastIndex) > 0)
+        {
+            lastIndex = m_treeView->model()->index(m_treeView->model()->rowCount(lastIndex) - 1, 0, lastIndex);
+        }
+
+        const auto width{ m_treeView->columnWidth(0) + m_treeView->indentation() };
+        const auto height{ std::max(m_treeView->visualRect(lastIndex).bottom() + 1, 1) };
+
+        const auto previousSize{ m_treeView->size() };
+        m_treeView->resize(width, height);
+
+        QPixmap pixmap{ width, height };
+        pixmap.fill(m_treeView->palette().color(QPalette::Base));
+        QPainter painter{ &pixmap };
+        m_treeView->render(&painter);
+        painter.end();
+
+        m_treeView->resize(previousSize);
+        m_treeView->collapseAll();
+        for (const auto& index : previouslyExpanded)
+        {
+            if (index.isValid())
+            {
+                m_treeView->setExpanded(index, true);
+            }
+        }
+        expandRoot();
+        m_treeView->selectionModel()->select(previousSelection, QItemSelectionModel::Select);
+
+        if (!pixmap.save(fileName, "PNG"))
+        {
+            QMessageBox::warning(this, tr("Export failed"), tr("Could not save the image to %1.").arg(fileName));
+        }
+    }
+
     void PmodTabWidget::setVisVersion(dnv::vista::sdk::VisVersion visVersion)
     {
         m_visVersion = visVersion;
@@ -219,6 +330,11 @@ namespace qvistools
     {
         m_dataChannels = dataChannels;
         rebuildPmod();
+    }
+
+    void PmodTabWidget::setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header)
+    {
+        m_header = header;
     }
 
     void PmodTabWidget::rebuildPmod()

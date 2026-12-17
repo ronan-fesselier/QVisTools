@@ -93,6 +93,8 @@ namespace qvistools
             &HeaderFormWidget::headerChanged,
             this,
             &DataChannelListTabWidget::clearImportErrorsIfNotImporting);
+        QObject::connect(
+            m_headerForm, &HeaderFormWidget::headerChanged, this, &DataChannelListTabWidget::headerChanged);
 
         QObject::connect(m_dataChannelListTable, &DataChannelListTableWidget::dataChannelsChanged, this, [this]() {
             m_jsonPreview->setDataChannels(m_dataChannelListTable->dataChannels());

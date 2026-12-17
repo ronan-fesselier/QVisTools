@@ -45,6 +45,8 @@ namespace qvistools
             &DataChannelListTabWidget::dataChannelsChanged,
             m_pmodTab,
             &PmodTabWidget::setDataChannels);
+        QObject::connect(
+            m_dataChannelListTab, &DataChannelListTabWidget::headerChanged, m_pmodTab, &PmodTabWidget::setHeader);
     }
 
     void MainWindow::setupStatusBar(const dnv::vista::sdk::Gmod& gmod)

@@ -11,6 +11,10 @@
 #include <dnv/vista/sdk/core/GmodNode.h>
 #include <dnv/vista/sdk/core/MetadataTag.h>
 
+#include <QFontMetrics>
+#include <QStyleOptionViewItem>
+
+#include <algorithm>
 #include <string_view>
 
 namespace qvistools
@@ -48,6 +52,26 @@ namespace qvistools
     PmodTreeItemDelegate::PmodTreeItemDelegate(QObject* parent)
         : ChipTreeItemDelegate{ parent }
     {}
+
+    QSize PmodTreeItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
+    {
+        auto size{ ChipTreeItemDelegate::sizeHint(option, index) };
+
+        int width{ 0 };
+        for (const auto& segment : buildSegments(index))
+        {
+            width += segmentWidth(option.fontMetrics, segment);
+        }
+
+        const auto name{ rowName(index) };
+        if (!name.isEmpty())
+        {
+            width += CHIP_GROUP_SPACING + option.fontMetrics.horizontalAdvance(name);
+        }
+
+        size.setWidth(std::max(size.width(), width));
+        return size;
+    }
 
     QString PmodTreeItemDelegate::rowName(const QModelIndex& index) const
     {

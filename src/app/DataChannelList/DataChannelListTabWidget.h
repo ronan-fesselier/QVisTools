@@ -4,6 +4,7 @@
 
 #include <QWidget>
 
+#include <optional>
 #include <vector>
 
 class QPushButton;
@@ -43,5 +44,6 @@ namespace qvistools
 
     signals:
         void dataChannelsChanged(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
+        void headerChanged(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header);
     };
 } // namespace qvistools
