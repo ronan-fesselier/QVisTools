@@ -256,7 +256,7 @@ namespace qvistools
             return;
         }
 
-        const auto shipId{ m_header ? detail::toQString(m_header->shipId().toString()) : QStringLiteral("unknown") };
+        const auto shipId{ m_model->shipId().isEmpty() ? QStringLiteral("unknown") : m_model->shipId() };
         auto sanitizedShipId{ shipId };
         sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
 
@@ -335,6 +335,7 @@ namespace qvistools
     void PmodTabWidget::setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header)
     {
         m_header = header;
+        m_model->setShipId(m_header ? detail::toQString(m_header->shipId().toString()) : QString{});
     }
 
     void PmodTabWidget::rebuildPmod()

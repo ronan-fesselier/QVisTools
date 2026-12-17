@@ -57,6 +57,24 @@ namespace qvistools
         endResetModel();
     }
 
+    void PmodTreeModel::setShipId(const QString& shipId)
+    {
+        if (m_shipId == shipId)
+        {
+            return;
+        }
+        m_shipId = shipId;
+        if (m_pmod.has_value())
+        {
+            emit dataChanged(index(0, 0), index(0, 0));
+        }
+    }
+
+    const QString& PmodTreeModel::shipId() const noexcept
+    {
+        return m_shipId;
+    }
+
     QModelIndex PmodTreeModel::index(int row, int column, const QModelIndex& parent) const
     {
         if (!hasIndex(row, column, parent) || !m_pmod.has_value())

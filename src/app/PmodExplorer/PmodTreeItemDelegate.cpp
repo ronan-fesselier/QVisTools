@@ -96,7 +96,14 @@ namespace qvistools
         const auto& metadata{ chain.back()->node().metadata() };
         const auto name{ metadata.commonName().has_value() ? std::string_view(*metadata.commonName())
                                                            : metadata.name() };
-        return detail::toQString(name);
+        auto result{ detail::toQString(name) };
+
+        if (!index.parent().isValid() && !model->shipId().isEmpty())
+        {
+            result += QStringLiteral(" (%1)").arg(model->shipId());
+        }
+
+        return result;
     }
 
     std::vector<ChipSegment> PmodTreeItemDelegate::buildSegments(const QModelIndex& index) const

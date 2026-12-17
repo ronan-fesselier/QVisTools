@@ -63,6 +63,9 @@ namespace qvistools
                 std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
                 SecondaryGroupKeyHash> tagGroupsBySecondary = {});
 
+        void setShipId(const QString& shipId);
+        [[nodiscard]] const QString& shipId() const noexcept;
+
         virtual QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;
         virtual QModelIndex parent(const QModelIndex& index) const override;
         virtual int rowCount(const QModelIndex& parent = QModelIndex()) const override;
@@ -115,6 +118,7 @@ namespace qvistools
             const viscore::gmod::PmodNode& node, const QString& secondaryLabel, std::size_t tagGroupIndex) const;
 
         std::optional<viscore::gmod::Pmod> m_pmod;
+        QString m_shipId;
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             m_tagGroupsByNode;
         std::unordered_set<const viscore::gmod::PmodNode*> m_secondaryNodes;
