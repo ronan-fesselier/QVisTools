@@ -15,7 +15,7 @@
 
 ### Changed
 
-- NIL
+- Default the Data Channel List JSON export's file name to the Ship ID and export timestamp
 
 ### Deprecated
 

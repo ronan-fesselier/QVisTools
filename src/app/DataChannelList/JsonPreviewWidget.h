@@ -35,5 +35,6 @@ namespace qvistools
 
         std::optional<dnv::vista::sdk::transport::datachannel::Header> m_header;
         std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;
+        bool m_isJsonValid{ false };
     };
 } // namespace qvistools

@@ -1,9 +1,11 @@
 #include "JsonPreviewWidget.h"
 
+#include "app/detail/QStringUtils.h"
 #include "JsonSyntaxHighlighter.h"
 
 #include <dnv/vista/sdk/transport/serialization/json/datachannel/Extensions.h>
 
+#include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
 #include <QFont>
@@ -11,6 +13,7 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QTextStream>
 #include <QVBoxLayout>
 
@@ -75,6 +78,8 @@ namespace qvistools
     {
         if (!m_header.has_value())
         {
+            m_isJsonValid = false;
+            m_exportButton->setEnabled(m_isJsonValid);
             m_textEdit->setPlainText(tr("// Fill in the Header to preview the JSON"));
             return;
         }
@@ -91,20 +96,36 @@ namespace qvistools
 
             const auto json{ jdc::toJsonString(domain, /*prettyPrint=*/true) };
             m_textEdit->setPlainText(QString::fromStdString(json));
+            m_isJsonValid = true;
         }
         catch (const std::exception& e)
         {
             m_textEdit->setPlainText(tr("// Failed to build preview: %1").arg(QString::fromUtf8(e.what())));
+            m_isJsonValid = false;
         }
+        m_exportButton->setEnabled(m_isJsonValid);
     }
 
     void JsonPreviewWidget::exportToFile()
     {
-        const auto fileName{ QFileDialog::getSaveFileName(
-            this, tr("Export Data Channel List"), QStringLiteral("DataChannelList.json"), tr("JSON Files (*.json)")) };
+        const auto shipId{ m_header.has_value() ? detail::toQString(m_header->shipId().toString())
+                                                : QStringLiteral("unknown") };
+        auto sanitizedShipId{ shipId };
+        sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
+
+        const auto defaultFileName{ QStringLiteral("DCL_") + sanitizedShipId + QStringLiteral("_") +
+                                    QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")) +
+                                    QStringLiteral(".json") };
+
+        auto fileName{ QFileDialog::getSaveFileName(
+            this, tr("Export Data Channel List"), defaultFileName, tr("JSON Files (*.json)")) };
         if (fileName.isEmpty())
         {
             return;
+        }
+        if (!fileName.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive))
+        {
+            fileName += QStringLiteral(".json");
         }
 
         QFile file{ fileName };
