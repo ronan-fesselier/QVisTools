@@ -20,19 +20,25 @@
 
 ### Fixed
 
-- Fix Pmod tab's PNG export producing a truncated or near-empty image when the tree view was scrolled before exporting
-- Fix Pmod tab's PNG export including the tree view's scrollbars in the rendered image
-- Fix PmodTreeModel::parent() computing a wrong row for tag/secondary-group rows under a fused chain whose intermediate node carries tags
+- NIL
 
 ### Security
 
 - NIL
 
+## [0.3.1] - 2026-12-18
+
+### Fixed
+
+- Fix Pmod tab's PNG export producing a truncated or near-empty image when the tree view was scrolled before exporting
+- Fix Pmod tab's PNG export including the tree view's scrollbars in the rendered image
+- Fix PmodTreeModel::parent() computing a wrong row for tag/secondary-group rows under a fused chain whose intermediate node carries tags
+
 ## [0.3.0] - 2026-12-17
 
 ### Added
 
-- New "Pmod" tab showing the Generic Product Model subtree activated by the current Data Channel List's Local IDs, read-only, synced with the active VIS version
+- New "Pmod" tab showing the Generic Product Model subtree activated by the current Data Channel List's Local IDs
 - Toolbar in the Pmod tab with Collapse All, Expand All, and a Legend button describing the node categories actually visible in the current Pmod tree
 - Display each Data Channel's ISO 19848 metadata tags (qty, cnt, calc, state, cmd, type, pos, detail) as child rows under their primary item node in the Pmod tab
 - Color-code metadata tag chips in the Pmod tab by their ISO 19848 tag category
@@ -83,7 +89,8 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ronan-fesselier/QVisTools/releases/tag/v0.1.0
