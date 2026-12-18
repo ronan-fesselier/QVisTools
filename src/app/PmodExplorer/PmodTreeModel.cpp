@@ -171,22 +171,7 @@ namespace qvistools
                 return createIndex(0, 0, itemForNode(*chainStart));
             }
 
-            const auto* grandParentChainStart{ findChainStart(*parentNode) };
-            const auto& siblings{ cachedSortedChildren(*grandParentChainStart) };
-            const auto it{ std::find(siblings.begin(), siblings.end(), chainStart) };
-            Q_ASSERT(it != siblings.end());
-            const auto* grandParentTagGroups{ tagGroupsFor(*grandParentChainStart) };
-            const auto grandParentNTagGroups{ grandParentTagGroups != nullptr ? grandParentTagGroups->size() : 0 };
-            const auto* grandParentSecondaryLabels{ secondaryLabelsFor(*grandParentChainStart) };
-            const auto grandParentNSecondaryGroups{ grandParentSecondaryLabels != nullptr
-                                                        ? grandParentSecondaryLabels->size()
-                                                        : 0 };
-            return createIndex(
-                static_cast<int>(
-                    grandParentNTagGroups + grandParentNSecondaryGroups +
-                    static_cast<std::size_t>(it - siblings.begin())),
-                0,
-                itemForNode(*chainStart));
+            return rowOfChainStart(*chainStart, *parentNode);
         }
 
         auto* parentNode{ item->node->parent() };
@@ -211,20 +196,7 @@ namespace qvistools
             return createIndex(0, 0, itemForNode(*chainStart));
         }
 
-        const auto& siblings{ cachedSortedChildren(*grandParentNode) };
-        const auto it{ std::find(siblings.begin(), siblings.end(), chainStart) };
-        Q_ASSERT(it != siblings.end());
-        const auto* grandParentTagGroups{ tagGroupsFor(*grandParentNode) };
-        const auto grandParentNTagGroups{ grandParentTagGroups != nullptr ? grandParentTagGroups->size() : 0 };
-        const auto* grandParentSecondaryLabels{ secondaryLabelsFor(*grandParentNode) };
-        const auto grandParentNSecondaryGroups{ grandParentSecondaryLabels != nullptr
-                                                    ? grandParentSecondaryLabels->size()
-                                                    : 0 };
-        return createIndex(
-            static_cast<int>(
-                grandParentNTagGroups + grandParentNSecondaryGroups + static_cast<std::size_t>(it - siblings.begin())),
-            0,
-            itemForNode(*chainStart));
+        return rowOfChainStart(*chainStart, *grandParentNode);
     }
 
     int PmodTreeModel::rowCount(const QModelIndex& parent) const
@@ -534,6 +506,24 @@ namespace qvistools
             }
         }
         return current;
+    }
+
+    QModelIndex PmodTreeModel::rowOfChainStart(
+        const viscore::gmod::PmodNode& chainStart, const viscore::gmod::PmodNode& parentNode) const
+    {
+        const auto* parentChainStart{ findChainStart(parentNode) };
+        const auto& siblings{ cachedSortedChildren(*parentChainStart) };
+        const auto it{ std::find(siblings.begin(), siblings.end(), &chainStart) };
+        Q_ASSERT(it != siblings.end());
+        const auto* parentTagGroups{ tagGroupsFor(*parentChainStart) };
+        const auto parentNTagGroups{ parentTagGroups != nullptr ? parentTagGroups->size() : 0 };
+        const auto* parentSecondaryLabels{ secondaryLabelsFor(*parentChainStart) };
+        const auto parentNSecondaryGroups{ parentSecondaryLabels != nullptr ? parentSecondaryLabels->size() : 0 };
+        return createIndex(
+            static_cast<int>(
+                parentNTagGroups + parentNSecondaryGroups + static_cast<std::size_t>(it - siblings.begin())),
+            0,
+            itemForNode(chainStart));
     }
 
     void PmodTreeModel::collectVisibleCategories(

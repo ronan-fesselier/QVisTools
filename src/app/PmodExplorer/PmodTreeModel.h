@@ -101,6 +101,9 @@ namespace qvistools
         const std::vector<const viscore::gmod::PmodNode*>& fusedChain(const viscore::gmod::PmodNode& node) const;
         const viscore::gmod::PmodNode* findChainStart(const viscore::gmod::PmodNode& node) const;
 
+        QModelIndex rowOfChainStart(
+            const viscore::gmod::PmodNode& chainStart, const viscore::gmod::PmodNode& parentNode) const;
+
         void collectVisibleCategories(
             const viscore::gmod::PmodNode& node, std::set<viscore::gmod::NodeCategory>& out) const;
         std::size_t countVisibleRows(const viscore::gmod::PmodNode& node) const;
