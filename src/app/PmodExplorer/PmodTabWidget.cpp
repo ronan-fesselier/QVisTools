@@ -283,6 +283,12 @@ namespace qvistools
         m_treeView->expandAll();
         m_treeView->resizeColumnToContents(0);
 
+        const auto previousVScrollPolicy{ m_treeView->verticalScrollBarPolicy() };
+        const auto previousHScrollPolicy{ m_treeView->horizontalScrollBarPolicy() };
+        m_treeView->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_treeView->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        m_treeView->scrollToTop();
+
         QModelIndex lastIndex{ m_model->index(0, 0) };
         while (m_treeView->model()->rowCount(lastIndex) > 0)
         {
@@ -296,12 +302,17 @@ namespace qvistools
         m_treeView->resize(width, height);
 
         QPixmap pixmap{ width, height };
-        pixmap.fill(m_treeView->palette().color(QPalette::Base));
-        QPainter painter{ &pixmap };
-        m_treeView->render(&painter);
-        painter.end();
+        if (!pixmap.isNull())
+        {
+            pixmap.fill(m_treeView->palette().color(QPalette::Base));
+            QPainter painter{ &pixmap };
+            m_treeView->render(&painter);
+            painter.end();
+        }
 
         m_treeView->resize(previousSize);
+        m_treeView->setVerticalScrollBarPolicy(previousVScrollPolicy);
+        m_treeView->setHorizontalScrollBarPolicy(previousHScrollPolicy);
         m_treeView->collapseAll();
         for (const auto& index : previouslyExpanded)
         {
@@ -313,7 +324,7 @@ namespace qvistools
         expandRoot();
         m_treeView->selectionModel()->select(previousSelection, QItemSelectionModel::Select);
 
-        if (!pixmap.save(fileName, "PNG"))
+        if (pixmap.isNull() || !pixmap.save(fileName, "PNG"))
         {
             QMessageBox::warning(this, tr("Export failed"), tr("Could not save the image to %1.").arg(fileName));
         }

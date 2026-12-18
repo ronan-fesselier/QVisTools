@@ -20,7 +20,8 @@
 
 ### Fixed
 
-- NIL
+- Fix Pmod tab's PNG export producing a truncated or near-empty image when the tree view was scrolled before exporting
+- Fix Pmod tab's PNG export including the tree view's scrollbars in the rendered image
 
 ### Security
 
