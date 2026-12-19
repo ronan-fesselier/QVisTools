@@ -325,6 +325,32 @@ namespace qvistools
         return categories;
     }
 
+    std::set<dnv::vista::sdk::CodebookName> PmodTreeModel::visibleTagCategories() const
+    {
+        std::set<dnv::vista::sdk::CodebookName> categories;
+        for (const auto& [unusedNode, tagGroups] : m_tagGroupsByNode)
+        {
+            for (const auto& tags : tagGroups)
+            {
+                for (const auto& tag : tags)
+                {
+                    categories.insert(tag.name());
+                }
+            }
+        }
+        for (const auto& [unusedKey, tagGroups] : m_tagGroupsBySecondary)
+        {
+            for (const auto& tags : tagGroups)
+            {
+                for (const auto& tag : tags)
+                {
+                    categories.insert(tag.name());
+                }
+            }
+        }
+        return categories;
+    }
+
     std::size_t PmodTreeModel::visibleRowCount() const
     {
         if (!m_pmod.has_value())

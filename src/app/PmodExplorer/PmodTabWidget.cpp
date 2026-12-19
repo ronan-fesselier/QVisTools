@@ -32,7 +32,6 @@
 #include <QVBoxLayout>
 
 #include <algorithm>
-#include <array>
 #include <set>
 #include <unordered_map>
 #include <unordered_set>
@@ -42,7 +41,9 @@ namespace qvistools
 {
     namespace
     {
-        QString legendHtml(const std::set<viscore::gmod::NodeCategory>& categories)
+        QString legendHtml(
+            const std::set<viscore::gmod::NodeCategory>& categories,
+            const std::set<dnv::vista::sdk::CodebookName>& tagCategories)
         {
             if (categories.empty())
             {
@@ -77,26 +78,23 @@ namespace qvistools
                 i = j;
             }
 
-            html += QStringLiteral(
-                "<tr><td colspan='2'><hr></td></tr>"
-                "<tr><td colspan='2'>&nbsp;<b>Metadata tags</b></td></tr>");
-
-            static constexpr std::array<dnv::vista::sdk::CodebookName, 8> tagNames{
-                dnv::vista::sdk::CodebookName::Quantity,    dnv::vista::sdk::CodebookName::Content,
-                dnv::vista::sdk::CodebookName::Calculation, dnv::vista::sdk::CodebookName::State,
-                dnv::vista::sdk::CodebookName::Command,     dnv::vista::sdk::CodebookName::Type,
-                dnv::vista::sdk::CodebookName::Position,    dnv::vista::sdk::CodebookName::Detail
-            };
-
-            for (const auto tagName : tagNames)
+            if (!tagCategories.empty())
             {
-                const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tagName) };
                 html += QStringLiteral(
-                            "<tr>"
-                            "<td><span style='background:%1'>&nbsp;&nbsp;&nbsp;</span></td>"
-                            "<td>&nbsp;%2</td>"
-                            "</tr>")
-                            .arg(tagChipColor(tagName).name(), detail::toQString(prefix));
+                    "<tr><td colspan='2'><hr></td></tr>"
+                    "<tr><td colspan='2'>&nbsp;<b>Metadata tags</b></td></tr>");
+
+                for (const auto tagName : tagCategories)
+                {
+                    const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tagName) };
+                    const auto name{ dnv::vista::sdk::CodebookNames::toString(tagName) };
+                    html += QStringLiteral(
+                                "<tr>"
+                                "<td><span style='background:%1'>&nbsp;&nbsp;&nbsp;</span></td>"
+                                "<td>&nbsp;%2 (%3)</td>"
+                                "</tr>")
+                                .arg(tagChipColor(tagName).name(), detail::toQString(name), detail::toQString(prefix));
+                }
             }
 
             return html + QStringLiteral("</table>");
@@ -208,7 +206,7 @@ namespace qvistools
             {
                 m_treeView->setExpanded(m_model->index(0, 0), true);
             }
-            m_legendButton->setToolTip(legendHtml(m_model->visibleCategories()));
+            m_legendButton->setToolTip(legendHtml(m_model->visibleCategories(), m_model->visibleTagCategories()));
             m_summaryLabel->setText(
                 hasPmod ? tr("%1 channels · %2 nodes").arg(m_dataChannels.size()).arg(m_model->visibleRowCount())
                         : QString{});

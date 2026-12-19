@@ -75,6 +75,7 @@ namespace qvistools
 
         [[nodiscard]] std::vector<const viscore::gmod::PmodNode*> chainFor(const QModelIndex& index) const;
         [[nodiscard]] std::set<viscore::gmod::NodeCategory> visibleCategories() const;
+        [[nodiscard]] std::set<dnv::vista::sdk::CodebookName> visibleTagCategories() const;
         [[nodiscard]] std::size_t visibleRowCount() const;
 
     private:

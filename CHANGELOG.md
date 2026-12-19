@@ -8,7 +8,7 @@
 
 ### Changed
 
-- NIL
+- Only list metadata tag categories actually present in the current Pmod tree in the Pmod tab's legend, and show each codebook's human-readable name next to its prefix (e.g. "Quantity (qty)")
 
 ### Deprecated
 
