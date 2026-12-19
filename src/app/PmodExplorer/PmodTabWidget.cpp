@@ -3,6 +3,8 @@
 #include "app/detail/QStringUtils.h"
 #include "app/PmodExplorer/PmodTreeItemDelegate.h"
 #include "app/PmodExplorer/PmodTreeModel.h"
+#include "app/shared/ErrorSources.h"
+#include "app/shared/ErrorsPanel.h"
 #include "app/shared/ExportFileNaming.h"
 #include "app/shared/GmodChipRenderer.h"
 
@@ -13,6 +15,7 @@
 #include <dnv/vista/sdk/core/GmodPath.h>
 #include <dnv/vista/sdk/core/LocalId.h>
 #include <dnv/vista/sdk/core/MetadataTag.h>
+#include <dnv/vista/sdk/core/ParsingErrors.h>
 
 #include <QApplication>
 #include <QFileDialog>
@@ -139,9 +142,10 @@ namespace qvistools
         }
     } // namespace
 
-    PmodTabWidget::PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, QWidget* parent)
+    PmodTabWidget::PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, ErrorsPanel* errors, QWidget* parent)
         : QWidget{ parent },
           m_visVersion{ visVersion },
+          m_errors{ errors },
           m_treeView{ new QTreeView{ this } },
           m_model{ new PmodTreeModel{ this } },
           m_placeholderLabel{ new QLabel{ tr("Add Data Channels in the Data Channel List tab to see the Pmod"),
@@ -349,6 +353,7 @@ namespace qvistools
     {
         if (m_dataChannels.empty())
         {
+            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), {});
             m_model->setPmod(std::nullopt);
             return;
         }
@@ -363,10 +368,17 @@ namespace qvistools
         auto result{ viscore::gmod::Pmod::createFromLocalIds(m_visVersion, localIds) };
         if (!result.pmod.has_value())
         {
+            QStringList errors;
+            for (const auto& error : result.errors)
+            {
+                errors << detail::toQString(error.message);
+            }
+            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), errors);
             m_model->setPmod(std::nullopt);
             return;
         }
 
+        QStringList unresolvedPrimaryItems;
         std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
             tagGroupsByNode;
         std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes;
@@ -380,6 +392,8 @@ namespace qvistools
             const auto* primaryNode{ result.pmod->nodeByPath(localId.primaryItem()) };
             if (primaryNode == nullptr)
             {
+                unresolvedPrimaryItems << tr("Primary item not found in Pmod: %1")
+                                              .arg(detail::toQString(localId.primaryItem().toString()));
                 continue;
             }
 
@@ -401,6 +415,7 @@ namespace qvistools
             }
         }
 
+        m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), unresolvedPrimaryItems);
         m_model->setPmod(
             std::move(result.pmod),
             std::move(tagGroupsByNode),

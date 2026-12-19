@@ -30,7 +30,7 @@ namespace qvistools
           m_errors{ new ErrorsPanel{ this } },
           m_localIdTab{ new LocalIdTabWidget{ gmod, m_errors, this } },
           m_dataChannelListTab{ new DataChannelListTabWidget{ m_localIdTab->idPanel(), m_errors, this } },
-          m_pmodTab{ new PmodTabWidget{ gmod.version(), this } }
+          m_pmodTab{ new PmodTabWidget{ gmod.version(), m_errors, this } }
     {
         setupStatusBar(gmod);
         setupFileMenu();
@@ -143,7 +143,7 @@ namespace qvistools
                                                     { QString::fromLatin1(ErrorSources::HEADER),
                                                       QString::fromLatin1(ErrorSources::DATA_CHANNEL),
                                                       QString::fromLatin1(ErrorSources::IMPORT) },
-                                                    {} };
+                                                    { QString::fromLatin1(ErrorSources::PMOD) } };
         m_errors->setVisibleSources(errorSourcesByTab.value(tabs->currentIndex()));
         QObject::connect(tabs, &QTabWidget::currentChanged, this, [this, errorSourcesByTab](int index) {
             m_errors->setVisibleSources(errorSourcesByTab.value(index));

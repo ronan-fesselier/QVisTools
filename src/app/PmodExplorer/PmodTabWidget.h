@@ -14,6 +14,7 @@ class QTreeView;
 
 namespace qvistools
 {
+    class ErrorsPanel;
     class PmodTreeModel;
 
     class PmodTabWidget final : public QWidget
@@ -21,7 +22,7 @@ namespace qvistools
         Q_OBJECT
 
     public:
-        explicit PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, QWidget* parent = nullptr);
+        explicit PmodTabWidget(dnv::vista::sdk::VisVersion visVersion, ErrorsPanel* errors, QWidget* parent = nullptr);
 
         void setVisVersion(dnv::vista::sdk::VisVersion visVersion);
         void setDataChannels(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
@@ -41,6 +42,7 @@ namespace qvistools
         std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;
         std::optional<dnv::vista::sdk::transport::datachannel::Header> m_header;
 
+        ErrorsPanel* m_errors;
         QTreeView* m_treeView;
         PmodTreeModel* m_model;
         QLabel* m_placeholderLabel;
