@@ -290,9 +290,9 @@ namespace qvistools
         m_treeView->scrollToTop();
 
         QModelIndex lastIndex{ m_model->index(0, 0) };
-        while (m_treeView->model()->rowCount(lastIndex) > 0)
+        while (m_model->rowCount(lastIndex) > 0)
         {
-            lastIndex = m_treeView->model()->index(m_treeView->model()->rowCount(lastIndex) - 1, 0, lastIndex);
+            lastIndex = m_model->index(m_model->rowCount(lastIndex) - 1, 0, lastIndex);
         }
 
         const auto width{ m_treeView->columnWidth(0) + m_treeView->indentation() };
