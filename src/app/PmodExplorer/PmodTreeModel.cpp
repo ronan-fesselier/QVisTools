@@ -152,7 +152,7 @@ namespace qvistools
 
         const auto* item{ static_cast<Item*>(index.internalPointer()) };
 
-        if (item->kind == Item::Kind::Tag && !item->secondaryLabel.isEmpty())
+        if (item->kind == Item::Kind::Tag && item->isUnderSecondaryGroup)
         {
             return rowOfSecondaryGroup(*item->node, item->secondaryLabel);
         }
@@ -253,9 +253,9 @@ namespace qvistools
 
         if (item->kind == Item::Kind::Tag)
         {
-            const auto* tagGroups{ item->secondaryLabel.isEmpty()
-                                       ? tagGroupsFor(*item->node)
-                                       : tagGroupsForSecondary(*item->node, item->secondaryLabel) };
+            const auto* tagGroups{ item->isUnderSecondaryGroup
+                                       ? tagGroupsForSecondary(*item->node, item->secondaryLabel)
+                                       : tagGroupsFor(*item->node) };
             Q_ASSERT(tagGroups != nullptr && item->tagGroupIndex < tagGroups->size());
             const auto& tags{ (*tagGroups)[item->tagGroupIndex] };
 
@@ -646,7 +646,7 @@ namespace qvistools
             items.resize(tagGroupIndex + 1, nullptr);
         }
 
-        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex, {} });
+        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex, {}, /*isUnderSecondaryGroup=*/false });
         auto* item{ &m_items.back() };
         items[tagGroupIndex] = item;
         return item;
@@ -683,7 +683,8 @@ namespace qvistools
             items.resize(tagGroupIndex + 1, nullptr);
         }
 
-        m_items.push_back(Item{ Item::Kind::Tag, &node, tagGroupIndex, secondaryLabel });
+        m_items.push_back(
+            Item{ Item::Kind::Tag, &node, tagGroupIndex, secondaryLabel, /*isUnderSecondaryGroup=*/true });
         auto* item{ &m_items.back() };
         items[tagGroupIndex] = item;
         return item;

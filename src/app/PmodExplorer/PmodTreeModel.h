@@ -92,6 +92,7 @@ namespace qvistools
             const viscore::gmod::PmodNode* node{ nullptr };
             std::size_t tagGroupIndex{ 0 };
             QString secondaryLabel;
+            bool isUnderSecondaryGroup{ false };
         };
 
         [[nodiscard]] bool isHiddenNode(const viscore::gmod::PmodNode& node) const;
