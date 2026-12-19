@@ -29,6 +29,7 @@
 #include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
+#include <QTimer>
 #include <QToolButton>
 #include <QTreeView>
 #include <QVBoxLayout>
@@ -43,6 +44,8 @@ namespace qvistools
 {
     namespace
     {
+        constexpr int REBUILD_DEBOUNCE_MS{ 300 };
+
         QString legendHtml(
             const std::set<viscore::gmod::NodeCategory>& categories,
             const std::set<dnv::vista::sdk::CodebookName>& tagCategories)
@@ -146,6 +149,7 @@ namespace qvistools
         : QWidget{ parent },
           m_visVersion{ visVersion },
           m_errors{ errors },
+          m_rebuildDebounceTimer{ new QTimer{ this } },
           m_treeView{ new QTreeView{ this } },
           m_model{ new PmodTreeModel{ this } },
           m_placeholderLabel{ new QLabel{ tr("Add Data Channels in the Data Channel List tab to see the Pmod"),
@@ -156,6 +160,10 @@ namespace qvistools
           m_legendButton{ new QToolButton{ this } },
           m_exportPngButton{ new QToolButton{ this } }
     {
+        m_rebuildDebounceTimer->setSingleShot(true);
+        m_rebuildDebounceTimer->setInterval(REBUILD_DEBOUNCE_MS);
+        QObject::connect(m_rebuildDebounceTimer, &QTimer::timeout, this, &PmodTabWidget::rebuildPmod);
+
         m_treeView->setModel(m_model);
         m_treeView->setHeaderHidden(true);
         m_treeView->setItemDelegate(new PmodTreeItemDelegate{ m_treeView });
@@ -187,6 +195,31 @@ namespace qvistools
 
         setupLayout();
         setupConnections();
+    }
+
+    void PmodTabWidget::setVisVersion(dnv::vista::sdk::VisVersion visVersion)
+    {
+        m_visVersion = visVersion;
+        scheduleRebuildPmod();
+    }
+
+    void PmodTabWidget::setDataChannels(
+        const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels)
+    {
+        m_dataChannels = dataChannels;
+        scheduleRebuildPmod();
+    }
+
+    void PmodTabWidget::setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header)
+    {
+        m_header = header;
+        m_model->setShipId(m_header ? detail::toQString(m_header->shipId().toString()) : QString{});
+    }
+
+    void PmodTabWidget::showEvent(QShowEvent* event)
+    {
+        QWidget::showEvent(event);
+        flushPendingRebuild();
     }
 
     void PmodTabWidget::setupLayout()
@@ -238,6 +271,94 @@ namespace qvistools
         QObject::connect(m_collapseAllButton, &QToolButton::clicked, this, &PmodTabWidget::collapseAll);
         QObject::connect(m_expandAllButton, &QToolButton::clicked, this, &PmodTabWidget::expandAll);
         QObject::connect(m_exportPngButton, &QToolButton::clicked, this, &PmodTabWidget::exportToPng);
+    }
+
+    void PmodTabWidget::scheduleRebuildPmod()
+    {
+        m_rebuildDebounceTimer->start();
+    }
+
+    void PmodTabWidget::rebuildPmod()
+    {
+        if (m_dataChannels.empty())
+        {
+            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), {});
+            m_model->setPmod(std::nullopt);
+            return;
+        }
+
+        std::vector<dnv::vista::sdk::LocalId> localIds;
+        localIds.reserve(m_dataChannels.size());
+        for (const auto& dataChannel : m_dataChannels)
+        {
+            localIds.push_back(dataChannel.dataChannelId().localId());
+        }
+
+        auto result{ viscore::gmod::Pmod::createFromLocalIds(m_visVersion, localIds) };
+        if (!result.pmod.has_value())
+        {
+            QStringList errors;
+            for (const auto& error : result.errors)
+            {
+                errors << detail::toQString(error.message);
+            }
+            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), errors);
+            m_model->setPmod(std::nullopt);
+            return;
+        }
+
+        QStringList unresolvedPrimaryItems;
+        std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
+            tagGroupsByNode;
+        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes;
+        std::unordered_map<
+            PmodTreeModel::SecondaryGroupKey,
+            std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
+            PmodTreeModel::SecondaryGroupKeyHash>
+            tagGroupsBySecondary;
+        for (const auto& localId : localIds)
+        {
+            const auto* primaryNode{ result.pmod->nodeByPath(localId.primaryItem()) };
+            if (primaryNode == nullptr)
+            {
+                unresolvedPrimaryItems << tr("Primary item not found in Pmod: %1")
+                                              .arg(detail::toQString(localId.primaryItem().toString()));
+                continue;
+            }
+
+            if (localId.secondaryItem().has_value())
+            {
+                const auto label{ secondaryItemLabel(*localId.secondaryItem()) };
+                tagGroupsBySecondary[PmodTreeModel::SecondaryGroupKey{ primaryNode, label }].push_back(
+                    localId.metadataTags());
+
+                const auto* secondaryNode{ result.pmod->nodeByPath(*localId.secondaryItem()) };
+                if (secondaryNode != nullptr)
+                {
+                    secondaryNodes.insert(secondaryNode);
+                }
+            }
+            else
+            {
+                tagGroupsByNode[primaryNode].push_back(localId.metadataTags());
+            }
+        }
+
+        m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), unresolvedPrimaryItems);
+        m_model->setPmod(
+            std::move(result.pmod),
+            std::move(tagGroupsByNode),
+            std::move(secondaryNodes),
+            std::move(tagGroupsBySecondary));
+    }
+
+    void PmodTabWidget::flushPendingRebuild()
+    {
+        if (m_rebuildDebounceTimer->isActive())
+        {
+            m_rebuildDebounceTimer->stop();
+            rebuildPmod();
+        }
     }
 
     void PmodTabWidget::expandRoot()
@@ -328,98 +449,5 @@ namespace qvistools
         {
             QMessageBox::warning(this, tr("Export failed"), tr("Could not save the image to %1.").arg(fileName));
         }
-    }
-
-    void PmodTabWidget::setVisVersion(dnv::vista::sdk::VisVersion visVersion)
-    {
-        m_visVersion = visVersion;
-        rebuildPmod();
-    }
-
-    void PmodTabWidget::setDataChannels(
-        const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels)
-    {
-        m_dataChannels = dataChannels;
-        rebuildPmod();
-    }
-
-    void PmodTabWidget::setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header)
-    {
-        m_header = header;
-        m_model->setShipId(m_header ? detail::toQString(m_header->shipId().toString()) : QString{});
-    }
-
-    void PmodTabWidget::rebuildPmod()
-    {
-        if (m_dataChannels.empty())
-        {
-            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), {});
-            m_model->setPmod(std::nullopt);
-            return;
-        }
-
-        std::vector<dnv::vista::sdk::LocalId> localIds;
-        localIds.reserve(m_dataChannels.size());
-        for (const auto& dataChannel : m_dataChannels)
-        {
-            localIds.push_back(dataChannel.dataChannelId().localId());
-        }
-
-        auto result{ viscore::gmod::Pmod::createFromLocalIds(m_visVersion, localIds) };
-        if (!result.pmod.has_value())
-        {
-            QStringList errors;
-            for (const auto& error : result.errors)
-            {
-                errors << detail::toQString(error.message);
-            }
-            m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), errors);
-            m_model->setPmod(std::nullopt);
-            return;
-        }
-
-        QStringList unresolvedPrimaryItems;
-        std::unordered_map<const viscore::gmod::PmodNode*, std::vector<std::vector<dnv::vista::sdk::MetadataTag>>>
-            tagGroupsByNode;
-        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes;
-        std::unordered_map<
-            PmodTreeModel::SecondaryGroupKey,
-            std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
-            PmodTreeModel::SecondaryGroupKeyHash>
-            tagGroupsBySecondary;
-        for (const auto& localId : localIds)
-        {
-            const auto* primaryNode{ result.pmod->nodeByPath(localId.primaryItem()) };
-            if (primaryNode == nullptr)
-            {
-                unresolvedPrimaryItems << tr("Primary item not found in Pmod: %1")
-                                              .arg(detail::toQString(localId.primaryItem().toString()));
-                continue;
-            }
-
-            if (localId.secondaryItem().has_value())
-            {
-                const auto label{ secondaryItemLabel(*localId.secondaryItem()) };
-                tagGroupsBySecondary[PmodTreeModel::SecondaryGroupKey{ primaryNode, label }].push_back(
-                    localId.metadataTags());
-
-                const auto* secondaryNode{ result.pmod->nodeByPath(*localId.secondaryItem()) };
-                if (secondaryNode != nullptr)
-                {
-                    secondaryNodes.insert(secondaryNode);
-                }
-            }
-            else
-            {
-                tagGroupsByNode[primaryNode].push_back(localId.metadataTags());
-            }
-        }
-
-        m_errors->setErrors(QString::fromLatin1(ErrorSources::PMOD), unresolvedPrimaryItems);
-        m_model->setPmod(
-            std::move(result.pmod),
-            std::move(tagGroupsByNode),
-            std::move(secondaryNodes),
-            std::move(tagGroupsBySecondary));
     }
 } // namespace qvistools

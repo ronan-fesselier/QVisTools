@@ -9,6 +9,7 @@
 ### Changed
 
 - Only list metadata tag categories actually present in the current Pmod tree in the Pmod tab's legend, and show each codebook's human-readable name next to its prefix (e.g. "Quantity (qty)")
+- Debounce rebuilding the Pmod tab's tree after Data Channel List edits instead of rebuilding on every keystroke
 
 ### Deprecated
 

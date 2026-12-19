@@ -9,6 +9,8 @@
 #include <vector>
 
 class QLabel;
+class QShowEvent;
+class QTimer;
 class QToolButton;
 class QTreeView;
 
@@ -28,10 +30,15 @@ namespace qvistools
         void setDataChannels(const std::vector<dnv::vista::sdk::transport::datachannel::DataChannel>& dataChannels);
         void setHeader(const std::optional<dnv::vista::sdk::transport::datachannel::Header>& header);
 
+    protected:
+        virtual void showEvent(QShowEvent* event) override;
+
     private:
         void setupLayout();
         void setupConnections();
+        void scheduleRebuildPmod();
         void rebuildPmod();
+        void flushPendingRebuild();
 
         void expandRoot();
         void collapseAll();
@@ -43,6 +50,7 @@ namespace qvistools
         std::optional<dnv::vista::sdk::transport::datachannel::Header> m_header;
 
         ErrorsPanel* m_errors;
+        QTimer* m_rebuildDebounceTimer;
         QTreeView* m_treeView;
         PmodTreeModel* m_model;
         QLabel* m_placeholderLabel;
