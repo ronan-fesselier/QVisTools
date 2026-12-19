@@ -20,7 +20,7 @@
 
 ### Fixed
 
-- NIL
+- Fix PmodTreeModel::findChainStart() checking the wrong node for tag groups, letting a tagged node be fused into its parent's chain and effectively hidden
 
 ### Security
 

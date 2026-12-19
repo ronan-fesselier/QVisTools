@@ -485,7 +485,7 @@ namespace qvistools
                 break;
             }
             const auto& siblings{ cachedSortedChildren(*p) };
-            if (siblings.size() == 1 && siblings.front() == current && !hasAnyTagGroups(*current))
+            if (siblings.size() == 1 && siblings.front() == current && !hasAnyTagGroups(*p))
             {
                 const bool isGroup{
                     viscore::gmod::categoryOf(p->node()) == viscore::gmod::NodeCategory::AssetFunctionGroup ||
