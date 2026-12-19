@@ -8,8 +8,7 @@
 
 ### Changed
 
-- Only list metadata tag categories actually present in the current Pmod tree in the Pmod tab's legend, and show each codebook's human-readable name next to its prefix (e.g. "Quantity (qty)")
-- Debounce rebuilding the Pmod tab's tree after Data Channel List edits instead of rebuilding on every keystroke
+- NIL
 
 ### Deprecated
 
@@ -21,13 +20,24 @@
 
 ### Fixed
 
-- Fix PmodTreeModel::findChainStart() checking the wrong node for tag groups, letting a tagged node be fused into its parent's chain and effectively hidden
-- Fix PmodTreeModel::parent() returning the wrong row for a tag row grouped under a SecondaryGroup when its primary node has more than one secondary group
-- Report Pmod construction failures (and Data Channels whose primary item doesn't resolve to any Pmod node) in the shared errors panel
+- NIL
 
 ### Security
 
 - NIL
+
+## [0.3.2] - 2026-12-19
+
+### Changed
+
+- Only list metadata tag categories actually present in the current Pmod tree in the Pmod tab's legend, and show each codebook's human-readable name next to its prefix (e.g. "Quantity (qty)")
+- Debounce rebuilding the Pmod tab's tree after Data Channel List edits instead of rebuilding on every keystroke
+
+### Fixed
+
+- Fix PmodTreeModel::findChainStart() checking the wrong node for tag groups, letting a tagged node be fused into its parent's chain and effectively hidden
+- Fix PmodTreeModel::parent() returning the wrong row for a tag row grouped under a SecondaryGroup when its primary node has more than one secondary group
+- Report Pmod construction failures (and Data Channels whose primary item doesn't resolve to any Pmod node) in the shared errors panel
 
 ## [0.3.1] - 2026-12-18
 
@@ -92,7 +102,8 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.1.0...v0.2.0

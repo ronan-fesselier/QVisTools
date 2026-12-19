@@ -2,7 +2,7 @@ name: Build and Test
 
 on:
   push:
-    branches: [ "main", "ci/**", "feat/**", "test/**", "fix/**" ]
+    branches: [ "main", "ci/**", "feat/**", "test/**", "fix/**", "refactor/**" ]
     paths-ignore: [ "**.md" ]
   pull_request:
     branches: [ "main" ]

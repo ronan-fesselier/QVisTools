@@ -24,8 +24,8 @@ and editing Data Channel Lists (ISO 19848).
   with a syntax-highlighted live preview.
 - **JSON Schema validation**: validate the Data Channel List against the
   ISO 19848 Draft 2020-12 schema.
-- **Pmod explorer**: the Generic Product Model subtree activated by the
-  current Data Channel List's Local IDs, read-only, with the Ship ID shown
+- **Pmod explorer**: the Gmod subtree activated by the current Data Channel
+  List's Local IDs, read-only, with the Ship ID shown
   on its root node. Each Data Channel's ISO 19848 metadata tags are shown
   as color-coded chips grouped by secondary item, and the tree can be
   exported as a PNG image.
@@ -72,7 +72,7 @@ The `dnv-vista-sdk` dependency is resolved via `find_package`, falling back to `
 
 | Option                          | Default | Description                                                |
 | ------------------------------- | ------- | ---------------------------------------------------------- |
-| `QVIS_TOOLS_BUILD_TESTS`        | `OFF`   | Build the `viscore` core test suite                        |
+| `QVIS_TOOLS_BUILD_TESTS`        | `OFF`   | Build the `viscore` and `app` test suites                  |
 | `QVIS_TOOLS_WARNINGS`           | `OFF`   | Enable strict compiler warnings                            |
 | `QVIS_TOOLS_WARNINGS_AS_ERRORS` | `OFF`   | Treat warnings as errors. Implies `QVIS_TOOLS_WARNINGS=ON` |
 

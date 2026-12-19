@@ -2,7 +2,7 @@ name: C++ CodeQL
 
 on:
   push:
-    branches: [ "main", "ci/**", "feat/**", "test/**", "fix/**" ]
+    branches: [ "main", "ci/**", "feat/**", "test/**", "fix/**", "refactor/**" ]
     paths: ["src/**", "cmake/**", "CMakeLists.txt", ".github/workflows/codeql.yml"]
   pull_request:
     branches: [ "main" ]
