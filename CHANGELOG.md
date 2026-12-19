@@ -21,6 +21,7 @@
 ### Fixed
 
 - Fix PmodTreeModel::findChainStart() checking the wrong node for tag groups, letting a tagged node be fused into its parent's chain and effectively hidden
+- Fix PmodTreeModel::parent() returning the wrong row for a tag row grouped under a SecondaryGroup when its primary node has more than one secondary group
 
 ### Security
 

@@ -154,7 +154,7 @@ namespace qvistools
 
         if (item->kind == Item::Kind::Tag && !item->secondaryLabel.isEmpty())
         {
-            return createIndex(0, 0, itemForSecondaryGroup(*item->node, item->secondaryLabel));
+            return rowOfSecondaryGroup(*item->node, item->secondaryLabel);
         }
 
         if (item->kind == Item::Kind::Tag || item->kind == Item::Kind::SecondaryGroup)
@@ -524,6 +524,21 @@ namespace qvistools
                 parentNTagGroups + parentNSecondaryGroups + static_cast<std::size_t>(it - siblings.begin())),
             0,
             itemForNode(chainStart));
+    }
+
+    QModelIndex PmodTreeModel::rowOfSecondaryGroup(
+        const viscore::gmod::PmodNode& node, const QString& secondaryLabel) const
+    {
+        const auto* tagGroups{ tagGroupsFor(node) };
+        const auto nTagGroups{ tagGroups != nullptr ? tagGroups->size() : 0 };
+        const auto* secondaryLabels{ secondaryLabelsFor(node) };
+        Q_ASSERT(secondaryLabels != nullptr);
+        const auto it{ std::find(secondaryLabels->begin(), secondaryLabels->end(), secondaryLabel) };
+        Q_ASSERT(it != secondaryLabels->end());
+        return createIndex(
+            static_cast<int>(nTagGroups + static_cast<std::size_t>(it - secondaryLabels->begin())),
+            0,
+            itemForSecondaryGroup(node, secondaryLabel));
     }
 
     void PmodTreeModel::collectVisibleCategories(

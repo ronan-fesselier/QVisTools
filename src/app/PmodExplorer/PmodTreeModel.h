@@ -103,6 +103,7 @@ namespace qvistools
 
         QModelIndex rowOfChainStart(
             const viscore::gmod::PmodNode& chainStart, const viscore::gmod::PmodNode& parentNode) const;
+        QModelIndex rowOfSecondaryGroup(const viscore::gmod::PmodNode& node, const QString& secondaryLabel) const;
 
         void collectVisibleCategories(
             const viscore::gmod::PmodNode& node, std::set<viscore::gmod::NodeCategory>& out) const;
