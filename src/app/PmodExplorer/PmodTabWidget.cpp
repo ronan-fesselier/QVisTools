@@ -53,17 +53,23 @@ namespace qvistools
                 "<table cellpadding='2' cellspacing='0'>"
                 "<tr><td colspan='2'>&nbsp;<b>Node categories</b></td></tr>") };
 
-            std::vector<viscore::gmod::NodeCategory> sorted{ categories.begin(), categories.end() };
+            std::vector<viscore::gmod::NodeCategory> sortedByColor{ categories.begin(), categories.end() };
+            std::stable_sort(
+                sortedByColor.begin(),
+                sortedByColor.end(),
+                [](viscore::gmod::NodeCategory a, viscore::gmod::NodeCategory b) {
+                    return categoryColor(a).name() < categoryColor(b).name();
+                });
 
-            for (std::size_t i{ 0 }; i < sorted.size();)
+            for (std::size_t i{ 0 }; i < sortedByColor.size();)
             {
-                const auto color{ categoryColor(sorted[i]) };
+                const auto color{ categoryColor(sortedByColor[i]) };
 
-                QStringList names{ detail::toQString(viscore::gmod::categoryName(sorted[i])) };
+                QStringList names{ detail::toQString(viscore::gmod::categoryName(sortedByColor[i])) };
                 std::size_t j{ i + 1 };
-                while (j < sorted.size() && categoryColor(sorted[j]) == color)
+                while (j < sortedByColor.size() && categoryColor(sortedByColor[j]) == color)
                 {
-                    names << detail::toQString(viscore::gmod::categoryName(sorted[j]));
+                    names << detail::toQString(viscore::gmod::categoryName(sortedByColor[j]));
                     ++j;
                 }
 
