@@ -48,7 +48,7 @@ namespace qvistools
 
         m_sortedChildrenCache.clear();
         m_chainCache.clear();
-        m_secondaryOnlyBranchCache.clear();
+        m_noTaggedDescendantCache.clear();
         m_items.clear();
         m_nodeItemCache.clear();
         m_tagItemCache.clear();
@@ -367,7 +367,7 @@ namespace qvistools
             return false;
         }
 
-        if (m_secondaryNodes.contains(&node) && isSecondaryOnlyBranch(node))
+        if (m_secondaryNodes.contains(&node) && hasNoTaggedDescendant(node))
         {
             return true;
         }
@@ -398,22 +398,22 @@ namespace qvistools
         return false;
     }
 
-    bool PmodTreeModel::isSecondaryOnlyBranch(const viscore::gmod::PmodNode& node) const
+    bool PmodTreeModel::hasNoTaggedDescendant(const viscore::gmod::PmodNode& node) const
     {
-        auto it{ m_secondaryOnlyBranchCache.find(&node) };
-        if (it != m_secondaryOnlyBranchCache.end())
+        auto it{ m_noTaggedDescendantCache.find(&node) };
+        if (it != m_noTaggedDescendantCache.end())
         {
             return it->second;
         }
 
-        m_secondaryOnlyBranchCache.emplace(&node, true);
+        m_noTaggedDescendantCache.emplace(&node, true);
 
         bool result{ !hasAnyTagGroups(node) };
         if (result)
         {
             for (const auto* child : node.children())
             {
-                if (!isSecondaryOnlyBranch(*child))
+                if (!hasNoTaggedDescendant(*child))
                 {
                     result = false;
                     break;
@@ -421,7 +421,7 @@ namespace qvistools
             }
         }
 
-        m_secondaryOnlyBranchCache[&node] = result;
+        m_noTaggedDescendantCache[&node] = result;
         return result;
     }
 

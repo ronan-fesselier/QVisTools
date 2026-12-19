@@ -95,7 +95,7 @@ namespace qvistools
         };
 
         [[nodiscard]] bool isHiddenNode(const viscore::gmod::PmodNode& node) const;
-        [[nodiscard]] bool isSecondaryOnlyBranch(const viscore::gmod::PmodNode& node) const;
+        [[nodiscard]] bool hasNoTaggedDescendant(const viscore::gmod::PmodNode& node) const;
         [[nodiscard]] bool hasAnyTagGroups(const viscore::gmod::PmodNode& node) const;
 
         const std::vector<viscore::gmod::PmodNode*>& cachedSortedChildren(const viscore::gmod::PmodNode& node) const;
@@ -137,7 +137,7 @@ namespace qvistools
             m_sortedChildrenCache;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, std::vector<const viscore::gmod::PmodNode*>>
             m_chainCache;
-        mutable std::unordered_map<const viscore::gmod::PmodNode*, bool> m_secondaryOnlyBranchCache;
+        mutable std::unordered_map<const viscore::gmod::PmodNode*, bool> m_noTaggedDescendantCache;
         mutable std::deque<Item> m_items;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, Item*> m_nodeItemCache;
         mutable std::unordered_map<const viscore::gmod::PmodNode*, std::vector<Item*>> m_tagItemCache;
