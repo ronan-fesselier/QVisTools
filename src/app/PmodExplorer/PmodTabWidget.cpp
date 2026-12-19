@@ -3,6 +3,7 @@
 #include "app/detail/QStringUtils.h"
 #include "app/PmodExplorer/PmodTreeItemDelegate.h"
 #include "app/PmodExplorer/PmodTreeModel.h"
+#include "app/shared/ExportFileNaming.h"
 #include "app/shared/GmodChipRenderer.h"
 
 #include <viscore/gmod/NodeCategory.h>
@@ -14,7 +15,6 @@
 #include <dnv/vista/sdk/core/MetadataTag.h>
 
 #include <QApplication>
-#include <QDateTime>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -23,7 +23,6 @@
 #include <QPainter>
 #include <QPersistentModelIndex>
 #include <QPixmap>
-#include <QRegularExpression>
 #include <QStackedWidget>
 #include <QStringList>
 #include <QStyle>
@@ -255,12 +254,8 @@ namespace qvistools
         }
 
         const auto shipId{ m_model->shipId().isEmpty() ? QStringLiteral("unknown") : m_model->shipId() };
-        auto sanitizedShipId{ shipId };
-        sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
-
-        const auto defaultFileName{ QStringLiteral("PMOD_") + sanitizedShipId + QStringLiteral("_") +
-                                    QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")) +
-                                    QStringLiteral(".png") };
+        const auto defaultFileName{ ExportFileNaming::defaultExportFileName(
+            QStringLiteral("PMOD"), shipId, QStringLiteral("png")) };
 
         auto fileName{ QFileDialog::getSaveFileName(
             this, tr("Export Pmod tree as PNG"), defaultFileName, tr("PNG images (*.png)")) };
@@ -268,10 +263,7 @@ namespace qvistools
         {
             return;
         }
-        if (!fileName.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive))
-        {
-            fileName += QStringLiteral(".png");
-        }
+        fileName = ExportFileNaming::ensureExtension(fileName, QStringLiteral("png"));
 
         std::vector<QPersistentModelIndex> previouslyExpanded;
         collectExpanded(m_treeView, {}, previouslyExpanded);

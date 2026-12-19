@@ -1,11 +1,11 @@
 #include "JsonPreviewWidget.h"
 
 #include "app/detail/QStringUtils.h"
+#include "app/shared/ExportFileNaming.h"
 #include "JsonSyntaxHighlighter.h"
 
 #include <dnv/vista/sdk/transport/serialization/json/datachannel/Extensions.h>
 
-#include <QDateTime>
 #include <QFile>
 #include <QFileDialog>
 #include <QFont>
@@ -13,7 +13,6 @@
 #include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPushButton>
-#include <QRegularExpression>
 #include <QTextStream>
 #include <QVBoxLayout>
 
@@ -110,12 +109,8 @@ namespace qvistools
     {
         const auto shipId{ m_header.has_value() ? detail::toQString(m_header->shipId().toString())
                                                 : QStringLiteral("unknown") };
-        auto sanitizedShipId{ shipId };
-        sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
-
-        const auto defaultFileName{ QStringLiteral("DCL_") + sanitizedShipId + QStringLiteral("_") +
-                                    QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")) +
-                                    QStringLiteral(".json") };
+        const auto defaultFileName{ ExportFileNaming::defaultExportFileName(
+            QStringLiteral("DCL"), shipId, QStringLiteral("json")) };
 
         auto fileName{ QFileDialog::getSaveFileName(
             this, tr("Export Data Channel List"), defaultFileName, tr("JSON Files (*.json)")) };
@@ -123,10 +118,7 @@ namespace qvistools
         {
             return;
         }
-        if (!fileName.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive))
-        {
-            fileName += QStringLiteral(".json");
-        }
+        fileName = ExportFileNaming::ensureExtension(fileName, QStringLiteral("json"));
 
         QFile file{ fileName };
         if (!file.open(QIODevice::WriteOnly | QIODevice::Text))

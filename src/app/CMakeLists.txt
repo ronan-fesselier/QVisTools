@@ -53,6 +53,7 @@ add_executable(${PROJECT_NAME}
     shared/CustomFieldRow.cpp
     shared/CustomFieldsEditor.cpp
     shared/ErrorsPanel.cpp
+    shared/ExportFileNaming.cpp
     shared/GmodChipRenderer.cpp
 )
 
