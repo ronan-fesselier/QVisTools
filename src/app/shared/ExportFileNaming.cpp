@@ -7,8 +7,10 @@ namespace qvistools::ExportFileNaming
 {
     QString defaultExportFileName(const QString& prefix, const QString& shipId, const QString& extension)
     {
+        static const QRegularExpression invalidFileNameChars{ QStringLiteral("[^A-Za-z0-9._-]") };
+
         auto sanitizedShipId{ shipId };
-        sanitizedShipId.replace(QRegularExpression{ QStringLiteral("[^A-Za-z0-9._-]") }, QStringLiteral("_"));
+        sanitizedShipId.replace(invalidFileNameChars, QStringLiteral("_"));
 
         return prefix + QStringLiteral("_") + sanitizedShipId + QStringLiteral("_") +
                QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd_HHmmss")) + QStringLiteral(".") +
