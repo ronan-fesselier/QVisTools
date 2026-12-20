@@ -9,6 +9,7 @@
 #include <vector>
 
 class QLabel;
+class QPoint;
 class QShowEvent;
 class QTimer;
 class QToolButton;
@@ -44,6 +45,7 @@ namespace qvistools
         void collapseAll();
         void expandAll();
         void exportToPng();
+        void showContextMenu(const QPoint& pos);
 
         dnv::vista::sdk::VisVersion m_visVersion;
         std::vector<dnv::vista::sdk::transport::datachannel::DataChannel> m_dataChannels;

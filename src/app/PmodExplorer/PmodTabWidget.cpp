@@ -17,10 +17,13 @@
 #include <dnv/vista/sdk/core/MetadataTag.h>
 #include <dnv/vista/sdk/core/ParsingErrors.h>
 
+#include <QAction>
 #include <QApplication>
+#include <QClipboard>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMenu>
 #include <QMessageBox>
 #include <QItemSelectionModel>
 #include <QPainter>
@@ -160,6 +163,8 @@ namespace qvistools
           m_legendButton{ new QToolButton{ this } },
           m_exportPngButton{ new QToolButton{ this } }
     {
+        Q_ASSERT(m_errors != nullptr);
+
         m_rebuildDebounceTimer->setSingleShot(true);
         m_rebuildDebounceTimer->setInterval(REBUILD_DEBOUNCE_MS);
         QObject::connect(m_rebuildDebounceTimer, &QTimer::timeout, this, &PmodTabWidget::rebuildPmod);
@@ -167,6 +172,8 @@ namespace qvistools
         m_treeView->setModel(m_model);
         m_treeView->setHeaderHidden(true);
         m_treeView->setItemDelegate(new PmodTreeItemDelegate{ m_treeView });
+        m_treeView->setContextMenuPolicy(Qt::CustomContextMenu);
+        QObject::connect(m_treeView, &QTreeView::customContextMenuRequested, this, &PmodTabWidget::showContextMenu);
 
         m_placeholderLabel->setAlignment(Qt::AlignCenter);
 
@@ -449,5 +456,52 @@ namespace qvistools
         {
             QMessageBox::warning(this, tr("Export failed"), tr("Could not save the image to %1.").arg(fileName));
         }
+    }
+
+    void PmodTabWidget::showContextMenu(const QPoint& pos)
+    {
+        flushPendingRebuild();
+
+        const auto index{ m_treeView->indexAt(pos) };
+        if (!index.isValid())
+        {
+            return;
+        }
+
+        const auto chain{ m_model->chainFor(index) };
+        if (chain.empty())
+        {
+            return;
+        }
+
+        const auto* delegate{ qobject_cast<PmodTreeItemDelegate*>(m_treeView->itemDelegate()) };
+        if (delegate == nullptr)
+        {
+            return;
+        }
+
+        const auto segments{ delegate->buildSegments(index) };
+        const auto rowRect{ m_treeView->visualRect(index) };
+        const QFontMetrics metrics{ m_treeView->font() };
+        const auto hit{ hitTest(metrics, PmodTreeItemDelegate::chipTopLeft(rowRect), segments, pos) };
+        if (!hit.has_value() || *hit >= chain.size())
+        {
+            return;
+        }
+
+        const auto* node{ chain[*hit] };
+
+        QMenu menu{ m_treeView };
+        auto* copyCodeAction{ menu.addAction(tr("Copy code")) };
+        auto* copyPathAction{ menu.addAction(tr("Copy full path")) };
+
+        QObject::connect(copyCodeAction, &QAction::triggered, this, [node]() {
+            QApplication::clipboard()->setText(detail::toQString(node->node().code()));
+        });
+        QObject::connect(copyPathAction, &QAction::triggered, this, [node]() {
+            QApplication::clipboard()->setText(detail::toQString(node->pathString()));
+        });
+
+        menu.exec(m_treeView->viewport()->mapToGlobal(pos));
     }
 } // namespace qvistools

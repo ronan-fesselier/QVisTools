@@ -5,6 +5,7 @@
 ### Added
 
 - Enrich the Pmod tab's node tooltips with the node's code, name, path, and the number of Local IDs
+- Context menu on the Pmod tab's tree nodes, with Copy code and Copy full path
 
 ### Changed
 
