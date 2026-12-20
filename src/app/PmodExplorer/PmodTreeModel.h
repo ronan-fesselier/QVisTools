@@ -77,6 +77,7 @@ namespace qvistools
         [[nodiscard]] std::set<viscore::gmod::NodeCategory> visibleCategories() const;
         [[nodiscard]] std::set<dnv::vista::sdk::CodebookName> visibleTagCategories() const;
         [[nodiscard]] std::size_t visibleRowCount() const;
+        [[nodiscard]] std::size_t localIdCountFor(const viscore::gmod::PmodNode& node) const;
 
     private:
         struct Item

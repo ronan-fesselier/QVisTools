@@ -56,13 +56,18 @@ namespace qvistools
             return QStyledItemDelegate::helpEvent(event, view, option, index);
         }
 
-        QToolTip::showText(
-            event->globalPos(), detail::toQString(viscore::gmod::categoryName(segments[*hit].category)), view);
+        QToolTip::showText(event->globalPos(), tooltipFor(index, segments, *hit), view);
         return true;
     }
 
     QPoint ChipTreeItemDelegate::chipTopLeft(const QRect& rect)
     {
         return QPoint{ rect.left(), rect.top() + (rect.height() - CHIP_HEIGHT) / 2 };
+    }
+
+    QString ChipTreeItemDelegate::tooltipFor(
+        const QModelIndex& /*index*/, const std::vector<ChipSegment>& segments, std::size_t segmentIndex) const
+    {
+        return detail::toQString(viscore::gmod::categoryName(segments[segmentIndex].category));
     }
 } // namespace qvistools

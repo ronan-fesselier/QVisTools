@@ -53,6 +53,41 @@ namespace qvistools
         : ChipTreeItemDelegate{ parent }
     {}
 
+    std::vector<ChipSegment> PmodTreeItemDelegate::buildSegments(const QModelIndex& index) const
+    {
+        const auto tagGroupVariant{ index.data(PmodTreeModel::PmodTagRole) };
+        if (tagGroupVariant.isValid())
+        {
+            const auto* tags{ tagGroupVariant.value<const std::vector<dnv::vista::sdk::MetadataTag>*>() };
+            std::vector<ChipSegment> segments;
+            segments.reserve(tags->size());
+            for (const auto& tag : *tags)
+            {
+                const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tag.name()) };
+                const auto text{ detail::toQString(prefix) + QStringLiteral("-") + detail::toQString(tag.value()) };
+                segments.push_back({ text, tagChipColor(tag.name()), TAG_CHIP_CATEGORY });
+            }
+            return segments;
+        }
+
+        const auto* model{ qobject_cast<const PmodTreeModel*>(index.model()) };
+        if (model == nullptr)
+        {
+            return {};
+        }
+
+        const auto chain{ model->chainFor(index) };
+
+        std::vector<ChipSegment> segments;
+        segments.reserve(chain.size());
+        for (const auto* node : chain)
+        {
+            const auto category{ viscore::gmod::categoryOf(node->node()) };
+            segments.push_back({ detail::toQString(node->node().toString()), categoryColor(category), category });
+        }
+        return segments;
+    }
+
     QSize PmodTreeItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
     {
         auto size{ ChipTreeItemDelegate::sizeHint(option, index) };
@@ -106,38 +141,51 @@ namespace qvistools
         return result;
     }
 
-    std::vector<ChipSegment> PmodTreeItemDelegate::buildSegments(const QModelIndex& index) const
+    QString PmodTreeItemDelegate::tooltipFor(
+        const QModelIndex& index, const std::vector<ChipSegment>& segments, std::size_t segmentIndex) const
     {
+        const auto secondaryLabelVariant{ index.data(PmodTreeModel::PmodSecondaryLabelRole) };
+        if (secondaryLabelVariant.isValid())
+        {
+            return secondaryLabelVariant.toString();
+        }
+
         const auto tagGroupVariant{ index.data(PmodTreeModel::PmodTagRole) };
         if (tagGroupVariant.isValid())
         {
             const auto* tags{ tagGroupVariant.value<const std::vector<dnv::vista::sdk::MetadataTag>*>() };
-            std::vector<ChipSegment> segments;
-            segments.reserve(tags->size());
-            for (const auto& tag : *tags)
+            if (segmentIndex < tags->size())
             {
-                const auto prefix{ dnv::vista::sdk::CodebookNames::toPrefix(tag.name()) };
-                const auto text{ detail::toQString(prefix) + QStringLiteral("-") + detail::toQString(tag.value()) };
-                segments.push_back({ text, tagChipColor(tag.name()), TAG_CHIP_CATEGORY });
+                const auto& tag{ (*tags)[segmentIndex] };
+                const auto codebookName{ dnv::vista::sdk::CodebookNames::toString(tag.name()) };
+                const auto label{ tr("%1: %2").arg(detail::toQString(codebookName), detail::toQString(tag.value())) };
+                return tag.isCustom() ? tr("%1 (custom value)").arg(label) : label;
             }
-            return segments;
+            return ChipTreeItemDelegate::tooltipFor(index, segments, segmentIndex);
         }
 
         const auto* model{ qobject_cast<const PmodTreeModel*>(index.model()) };
-        if (model == nullptr)
+        const auto chain{ model != nullptr ? model->chainFor(index) : std::vector<const viscore::gmod::PmodNode*>{} };
+
+        if (model == nullptr || segmentIndex >= chain.size())
         {
-            return {};
+            return ChipTreeItemDelegate::tooltipFor(index, segments, segmentIndex);
         }
 
-        const auto chain{ model->chainFor(index) };
+        const auto& node{ *chain[segmentIndex] };
+        const auto& metadata{ node.node().metadata() };
+        const auto name{ metadata.commonName().has_value() ? std::string_view(*metadata.commonName())
+                                                           : metadata.name() };
 
-        std::vector<ChipSegment> segments;
-        segments.reserve(chain.size());
-        for (const auto* node : chain)
-        {
-            const auto category{ viscore::gmod::categoryOf(node->node()) };
-            segments.push_back({ detail::toQString(node->node().toString()), categoryColor(category), category });
-        }
-        return segments;
+        const auto localIdCount{ model->localIdCountFor(node) };
+        const auto localIdCountText{ localIdCount == 1 ? tr("1 LocalID") : tr("%1 LocalIDs").arg(localIdCount) };
+
+        return tr("%1\n%2\n%3\nPath: %4\n%5")
+            .arg(
+                detail::toQString(node.node().code()),
+                detail::toQString(name),
+                detail::toQString(viscore::gmod::categoryName(segments[segmentIndex].category)),
+                detail::toQString(node.pathString()),
+                localIdCountText);
     }
 } // namespace qvistools

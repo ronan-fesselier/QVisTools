@@ -360,6 +360,29 @@ namespace qvistools
         return countVisibleRows(m_pmod->rootNode());
     }
 
+    std::size_t PmodTreeModel::localIdCountFor(const viscore::gmod::PmodNode& node) const
+    {
+        std::size_t count{ 0 };
+
+        if (const auto* tagGroups{ tagGroupsFor(node) })
+        {
+            count += tagGroups->size();
+        }
+
+        if (const auto* labels{ secondaryLabelsFor(node) })
+        {
+            for (const auto& label : *labels)
+            {
+                if (const auto* tagGroups{ tagGroupsForSecondary(node, label) })
+                {
+                    count += tagGroups->size();
+                }
+            }
+        }
+
+        return count;
+    }
+
     bool PmodTreeModel::isHiddenNode(const viscore::gmod::PmodNode& node) const
     {
         if (hasAnyTagGroups(node))

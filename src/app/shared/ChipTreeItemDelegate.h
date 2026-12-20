@@ -39,5 +39,7 @@ namespace qvistools
 
     protected:
         [[nodiscard]] virtual QString rowName(const QModelIndex& index) const = 0;
+        [[nodiscard]] virtual QString tooltipFor(
+            const QModelIndex& index, const std::vector<ChipSegment>& segments, std::size_t segmentIndex) const;
     };
 } // namespace qvistools

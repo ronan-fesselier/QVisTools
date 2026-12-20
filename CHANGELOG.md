@@ -4,7 +4,7 @@
 
 ### Added
 
-- NIL
+- Enrich the Pmod tab's node tooltips with the node's code, name, path, and the number of Local IDs
 
 ### Changed
 
