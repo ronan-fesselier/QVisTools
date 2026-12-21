@@ -178,14 +178,18 @@ namespace qvistools
                                                            : metadata.name() };
 
         const auto localIdCount{ model->localIdCountFor(node) };
-        const auto localIdCountText{ localIdCount == 1 ? tr("1 LocalID") : tr("%1 LocalIDs").arg(localIdCount) };
+        const auto localIdCountLine{
+            localIdCount == 0
+                ? QString{}
+                : QStringLiteral("\n") + (localIdCount == 1 ? tr("1 LocalID") : tr("%1 LocalIDs").arg(localIdCount))
+        };
 
-        return tr("%1\n%2\n%3\nPath: %4\n%5")
+        return tr("%1\n%2\n%3\nPath: %4%5")
             .arg(
                 detail::toQString(node.node().code()),
                 detail::toQString(name),
                 detail::toQString(viscore::gmod::categoryName(segments[segmentIndex].category)),
                 detail::toQString(node.pathString()),
-                localIdCountText);
+                localIdCountLine);
     }
 } // namespace qvistools
