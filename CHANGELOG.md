@@ -4,8 +4,7 @@
 
 ### Added
 
-- Enrich the Pmod tab's node tooltips with the node's code, name, path, and the number of Local IDs
-- Context menu on the Pmod tab's tree nodes, with Copy code and Copy full path
+- NIL
 
 ### Changed
 
@@ -21,11 +20,22 @@
 
 ### Fixed
 
-- Fix PmodTreeModel::rowOfChainStart() computing a wrong row (silently, without crashing) when a node merges upward into its own parent's fused chain while also being the parent of a tag or secondary-group row
+- NIL
 
 ### Security
 
 - NIL
+
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- Enrich the Pmod tab's node tooltips with the node's code, name, path, and the number of Local IDs
+- Context menu on the Pmod tab's tree nodes, with Copy code and Copy full path
+
+### Fixed
+
+- Fix PmodTreeModel::rowOfChainStart() computing a wrong row (silently, without crashing) when a node merges upward into its own parent's fused chain while also being the parent of a tag or secondary-group row
 
 ## [0.3.2] - 2026-12-19
 
@@ -103,7 +113,8 @@
 - Importing an existing Data Channel List JSON file
 - Validating the Header and the exported JSON against the ISO 19848 JSON schema (Draft 2020-12), with errors shown in the shared errors panel
 
-[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/ronan-fesselier/QVisTools/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/ronan-fesselier/QVisTools/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/ronan-fesselier/QVisTools/compare/v0.2.0...v0.3.0
