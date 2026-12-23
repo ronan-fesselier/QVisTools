@@ -21,7 +21,7 @@
 
 ### Fixed
 
-- NIL
+- Fix PmodTreeModel::rowOfChainStart() computing a wrong row (silently, without crashing) when a node merges upward into its own parent's fused chain while also being the parent of a tag or secondary-group row
 
 ### Security
 

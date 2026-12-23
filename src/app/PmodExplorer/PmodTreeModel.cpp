@@ -561,13 +561,18 @@ namespace qvistools
         const viscore::gmod::PmodNode& chainStart, const viscore::gmod::PmodNode& parentNode) const
     {
         const auto* parentChainStart{ findChainStart(parentNode) };
-        const auto& siblings{ cachedSortedChildren(*parentChainStart) };
+        const auto* parentEffective{ fusedChain(*parentChainStart).back() };
+
+        const auto& siblings{ cachedSortedChildren(*parentEffective) };
         const auto it{ std::find(siblings.begin(), siblings.end(), &chainStart) };
         Q_ASSERT(it != siblings.end());
-        const auto* parentTagGroups{ tagGroupsFor(*parentChainStart) };
+
+        const auto* parentTagGroups{ tagGroupsFor(*parentEffective) };
         const auto parentNTagGroups{ parentTagGroups != nullptr ? parentTagGroups->size() : 0 };
-        const auto* parentSecondaryLabels{ secondaryLabelsFor(*parentChainStart) };
+
+        const auto* parentSecondaryLabels{ secondaryLabelsFor(*parentEffective) };
         const auto parentNSecondaryGroups{ parentSecondaryLabels != nullptr ? parentSecondaryLabels->size() : 0 };
+
         return createIndex(
             static_cast<int>(
                 parentNTagGroups + parentNSecondaryGroups + static_cast<std::size_t>(it - siblings.begin())),

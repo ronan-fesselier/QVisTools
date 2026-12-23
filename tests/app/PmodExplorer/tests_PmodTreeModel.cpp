@@ -319,6 +319,50 @@ TEST_SUITE("PmodTreeModel")
         checkParentIndexRoundTrip(model, {});
     }
 
+    TEST_CASE("parent() round-trips for a SecondaryGroup directly under a node whose own parent fuses upward into it")
+    {
+        const auto localIdA{ buildLocalId("411.1/C101.31-1", std::nullopt, "temperature") };
+        const auto localIdB{ buildLocalId("411.1/C101.3", "511.11-1/C101", "pressure") };
+
+        auto result{ viscore::gmod::Pmod::createFromLocalIds(
+            dnv::vista::sdk::VisVersion::v3_11a, { localIdA, localIdB }) };
+        REQUIRE(result.pmod.has_value());
+
+        const auto* branchNode{ result.pmod->nodeByPath(pathFor("411.1/C101.3")) };
+        REQUIRE(branchNode != nullptr);
+        REQUIRE(branchNode->children().size() == 1);
+
+        const auto* secondaryNode{ result.pmod->nodeByPath(*localIdB.secondaryItem()) };
+        REQUIRE(secondaryNode != nullptr);
+
+        const QString label{ "for Cylinder (C101.31-1)" };
+        std::unordered_set<const viscore::gmod::PmodNode*> secondaryNodes{ secondaryNode };
+        std::unordered_map<
+            qvistools::PmodTreeModel::SecondaryGroupKey,
+            std::vector<std::vector<dnv::vista::sdk::MetadataTag>>,
+            qvistools::PmodTreeModel::SecondaryGroupKeyHash>
+            tagGroupsBySecondary;
+        tagGroupsBySecondary[qvistools::PmodTreeModel::SecondaryGroupKey{ branchNode, label }] = {
+            localIdB.metadataTags()
+        };
+
+        qvistools::PmodTreeModel model;
+        model.setPmod(std::move(result.pmod), {}, std::move(secondaryNodes), std::move(tagGroupsBySecondary));
+
+        bool foundBranchRow{ false };
+        forEachIndex(model, {}, [&model, branchNode, &foundBranchRow](const QModelIndex& index) {
+            const auto chain{ model.chainFor(index) };
+            if (!chain.empty() && chain.back() == branchNode)
+            {
+                foundBranchRow = true;
+                CHECK(model.rowCount(index) == 2); // 1 SecondaryGroup + 1 real child
+            }
+        });
+        CHECK(foundBranchRow);
+
+        checkParentIndexRoundTrip(model, {});
+    }
+
     TEST_CASE("LocalIds with a secondary item are grouped under a SecondaryGroup row and round-trip through parent()")
     {
         const auto localIdA{ buildLocalId("411.1/C101.31-2", "511.11-1/C101", "temperature") };
